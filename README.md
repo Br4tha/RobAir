@@ -22,7 +22,8 @@ En cas de fausse alerte et d'échec répété de Face ID, le Mac peut lever le v
 |---|---|---|
 | J1 · Cadrage (lun. 23/11) | [docs/J1-cadrage.md](docs/J1-cadrage.md) : problématique, périmètre, protocoles, STRIDE, MASVS, rôles, calendrier | ✅ à valider (écart « relais ») |
 | J2 · Architecture (lun. 30/11) | [docs/J2-architecture.md](docs/J2-architecture.md) : protocoles formalisés, choix crypto, **écarts au J1 à valider**, tests | ✅ rédigé |
-| J3 · MVP (lun. 07/12) | Code ci-dessous | 🟠 écrit et testé (module, relais) ; apps à compiler sur Mac |
+| J3 · MVP (lun. 07/12) | Code ci-dessous ; [docs/fonctionnement-technique.md](docs/fonctionnement-technique.md) : fonctionnement technique | 🟠 105 tests verts (Linux et macOS) ; app iPhone compilée (PR #8), cible Mac à ajouter, tests sur appareil à faire |
+| J3 · Audit red team | [docs/audit-red-team-J3.md](docs/audit-red-team-J3.md) : 3 failles (RT-1 file de télémétrie bloquée, RT-2 désarmement sans Face ID, RT-3 « Annuler » compté comme échec), risques résiduels, tests sur appareil | ✅ failles corrigées (PR #9) |
 | J4 · Audit croisé (jeu. 10/12) | — | à venir |
 | J5 · Soutenance (mar. 15/12) | [docs/fiche-oral.md](docs/fiche-oral.md) : questions, réponses, scénario de démo | amorcé |
 | Transverse | [JOURNAL_IA.md](JOURNAL_IA.md) : journal des prompts commenté | en continu |
@@ -33,7 +34,7 @@ En cas de fausse alerte et d'échec répété de Face ID, le Mac peut lever le v
 
 | Dossier | Contenu | Tests |
 |---|---|---|
-| [RobAirKit/](RobAirKit) | Package Swift partagé : **toute la crypto et toute la logique de sécurité**, sans interface | `cd RobAirKit && swift test` (103) |
+| [RobAirKit/](RobAirKit) | Package Swift partagé : **toute la crypto et toute la logique de sécurité**, sans interface | `cd RobAirKit && swift test` (105) |
 | [iOSApp/](iOSApp) | App iPhone, deux modes : **Capteur** (surveillance, coffre, alerte, télémétrie) et **Balise** | sur appareil (J2 §14) |
 | [MacApp/](MacApp) | App macOS : centrale (tableau de bord, carte, journal, défis, secours, relais) | sur appareil |
 | [relay/](relay) | Relais aveugle (extension P2), Python bibliothèque standard, déploiement durci | `cd relay && python3 -m unittest` (15) |
