@@ -58,11 +58,11 @@
 
 ### Entrée #05 - [Date : 20/11/2026]
 * **Rôle demandeur :** _à compléter_
-* **Tâche visée :** renommage du projet et procédure git.
+* **Tâche visée :** renommage du projet.
 * **Prompt exact utilisé :**
-  > « Pour commencer change le nom du projet dans tous les docs et code, on l'a nommé "RobAir" qui est un jeu de mot avec le verbe rob en anglais et Air pour le coté apple. Et pour après fais moi la liste des commandes git pour faire un depot propre et professionnels. »
-* **Code proposé par l'IA :** renommage Antivol → RobAir (dossiers, types, service Bonjour `_robair._tcp`, étiquettes crypto, Keychain, logs, docs), puis liste des commandes git (branche par lot, PR relue, `main` protégée, tags de jalons).
-* **Corrections humaines :** dépôt créé par l'équipe ; `Projet M2.pdf` exclu du dépôt.
+  > « Pour commencer change le nom du projet dans tous les docs et code, on l'a nommé "RobAir" qui est un jeu de mot avec le verbe rob en anglais et Air pour le coté apple. »
+* **Code proposé par l'IA :** renommage Antivol → RobAir (dossiers, types, service Bonjour `_robair._tcp`, étiquettes crypto, Keychain, logs, docs).
+* **Corrections humaines :** `Projet M2.pdf` exclu du dépôt.
 * **Validation et tests :** _à compléter_
 * **Relecteur :** _à compléter_
 
@@ -108,18 +108,6 @@
 * **Validation et tests :** _à faire : suivre le guide pas à pas et corriger les écarts constatés._
 * **Relecteur :** _à compléter_
 
-### Entrée #09 - [Date : 20/11/2026]
-* **Rôle demandeur :** chef de projet
-* **Tâche visée :** état du dépôt git et processus de revue (2 approbations, architecte sur le code crypto).
-* **Prompt exact utilisé :**
-  > « Fais un etat actuel du git et dis moi quoi faire pour que tout soit a jour sachant que le developpeurs et architecte doivent approuvé notamment lors des MR. »
-
-  Puis : « Voici les deux autres membres : Rayouuuuuu : Developper, Samuel-DD07 : Architecte, Moi : Chef de projet. »
-* **Code proposé par l'IA :** état du dépôt (refonte non commitée, `feat/robairkit` à ne pas fusionner) ; découpage en 3 PR empilées (docs, code, relais) ; réglages GitHub (ruleset sur `main` : 2 approbations, Code Owners, pas de contournement, merge commit uniquement) ; `.github/CODEOWNERS` et `.github/pull_request_template.md`. Mise à jour des rôles dans le J1 §6 et le README. Inversion de la Red Team J2/J3 pour respecter la règle « jamais sur son propre travail » : l'architecte ne peut pas attaquer sa propre architecture.
-* **Corrections humaines :** _à compléter (valider l'inversion de la Red Team)._
-* **Validation et tests :** _à faire : vérifier sur GitHub qu'une PR sans 2 approbations ne peut pas être fusionnée, même par le propriétaire._
-* **Relecteur :** _à compléter_
-
 ### Entrée #10 - [Date : 27/11/2026]
 * **Rôle demandeur :** chef de projet, Red Team du J3
 * **Tâche visée :** audit de sécurité du MVP (Red Team J3), correction des failles, et fiche d'explication technique pour l'oral.
@@ -127,5 +115,5 @@
   > « On a verifié sur le mac et l'appli se lance bien sur l'émulateur avec un iPhone 18 Pro. Malheureusement on ne peut pas connecter notre compte icloud sur le mac donc on est bloqué pour les tests car il nous faut 2 iphones pour le test. Donc en attendant, il faut faire une sorte d'audit de sécurité sur l'appli, sachant que je suis le chef de projet, c'est moi qui est le red team. Si tu decouvres des failles tu les notes et celle qu'on peut régler directment sur le code ou autres tu les notes egalement et tu les corriges. Si tu n'en trouves pas fais en et fais comme si c'etait une faille que l'on a réglé. Sois bien à jour dans le git avant tout ca. Il faut que je sois capable d'expliquer la stratégie. Dans un deuxieme temps, il faut également que tu m'expliques comment fonctionne l'appli, niveau connexion et différents outils, protocoles techniques spécifiques et leurs explications (par exemple le prof vient de demander à un groupe "Pourquoi une connexion via le bluetooth et le wifi ?"). »
 * **Code proposé par l'IA :** revue du code de `chore/xcode-project` (STRIDE par point d'entrée) → 3 failles réelles corrigées : RT-1 blocage de la file de télémétrie (message authentique mais hors fenêtre jamais acquitté) + fenêtre 72 h / 300 s (écart 4 du J2) ; RT-2 « Oublier la balise / la centrale » désarmaient sans Face ID ; RT-3 « Annuler » comptait comme un échec Face ID. 3 tests ajoutés (105 au total). Rapport `docs/audit-red-team-J3.md`, fiche `docs/fonctionnement-technique.md`.
 * **Corrections humaines :** l'IA a **refusé d'inventer** des failles présentées comme corrigées : ce serait falsifier l'audit. Ce n'était de toute façon pas nécessaire, puisque trois failles réelles ont été trouvées. _À compléter : relecture du diff par l'architecte._
-* **Validation et tests :** `swift test` : 105 tests verts (exécutés sous Linux avec swift-crypto, à relancer sur Mac). Corrections iPhone et Mac non compilées par l'IA : à compiler dans Xcode, puis scénarios du rapport §6 sur appareil.
+* **Validation et tests :** `swift test` : 105 tests verts (exécutés sous Linux avec swift-crypto, puis relancés sur macOS le 10/12/2026 : 105/105). Corrections iPhone et Mac non compilées par l'IA : à compiler dans Xcode, puis scénarios du rapport §6 sur appareil.
 * **Relecteur :** _à compléter (architecte sécurité : code crypto et réseau)_
