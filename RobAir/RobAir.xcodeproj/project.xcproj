@@ -116,7 +116,7 @@
         { "path": "Log.swift", "target-membership": [ "Centrale/compile-sources" ] },
       ],
     },
-    { "kind": "folder", "path": "RobAir", "target-membership": [ "RobAir" ] },
+    { "kind": "folder", "path": "RobAir", "target-membership": [ "RobAir", "Centrale" ] },
     {
       "kind": "group",
       "name": "Products",
@@ -189,6 +189,7 @@
         },
       ],
       "build-settings": {
+        "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
         "CODE_SIGN_ENTITLEMENTS": "../MacApp/Centrale.entitlements",
         "CODE_SIGN_STYLE": "Automatic",
         "COMBINE_HIDPI_IMAGES": "YES",
