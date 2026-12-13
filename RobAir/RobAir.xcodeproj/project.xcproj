@@ -1,8 +1,8 @@
 {
   "default-configuration": "Release",
   "configurations": [
-    "Debug",
-    "Release",
+    { "name": "Debug", "file": "Config/Base.xcconfig" },
+    { "name": "Release", "file": "Config/Base.xcconfig" },
   ],
   "localizations": {
     "development": "en",
@@ -18,6 +18,12 @@
   ],
   "files": [
     {
+      "kind": "group",
+      "path": "<PROJECT>/../Config",
+      "children": [
+        { "path": "Base.xcconfig" },
+      ],
+    }, {
       "kind": "group",
       "path": "<PROJECT>/../iOSApp",
       "children": [
@@ -78,8 +84,7 @@
         { "path": "Log.swift", "target-membership": [ "RobAir/compile-sources" ] },
         { "path": "RobAirApp.swift", "target-membership": [ "RobAir/compile-sources" ] },
       ],
-    },
-    {
+    }, {
       "kind": "group",
       "path": "<PROJECT>/../MacApp",
       "children": [
@@ -167,8 +172,7 @@
         "SWIFT_VERSION": "5.0",
         "TARGETED_DEVICE_FAMILY": "1,2",
       },
-    },
-    {
+    }, {
       "name": "Centrale",
       "id": "AC78567230B4511A003718FD",
       "product": "Products/Centrale.app",
@@ -209,7 +213,6 @@
     },
   ],
   "build-settings": {
-    "ROBAIR_BUNDLE_PREFIX": "fr.m2.changeme",
     "ALWAYS_SEARCH_USER_PATHS": "NO",
     "ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS": "YES",
     "CLANG_ANALYZER_NONNULL": "YES",
