@@ -6,42 +6,34 @@ import os
 import SwiftUI
 import RobAirKit
 
+// Habillage : maquettes Stitch 08 (alerte) et 09 (secours).
 struct AlertView: View {
     @EnvironmentObject private var model: AppModel
     @State private var scanningGrant = false
 
+    private var trigger: TelemetryTrigger? {
+        if case .alert(let reason) = model.protection { return reason }
+        return nil
+    }
+
     var body: some View {
-        ScrollView {
-            VStack(spacing: 20) {
-                Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 72))
-                Text("ALERTE RobAir").font(.largeTitle.bold())
-                if case .alert(let reason) = model.protection {
-                    Text("Cause : \(reason.label)").multilineTextAlignment(.center)
+        ZStack {
+            AmbientBackground(mood: .danger)
+            ScrollView {
+                VStack(spacing: Theme.space6) {
+                    header
+                    actions
+                    if model.emergencyAvailable {
+                        emergencySection
+                    }
                 }
-                Text("Le coffre est fermé. La centrale a été prévenue.")
-                    .multilineTextAlignment(.center)
-
-                Button {
-                    Task { await model.liftAlertWithFaceID() }
-                } label: {
-                    Label("Lever l'alerte avec Face ID", systemImage: "faceid").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.white)
-                .foregroundStyle(.red)
-
-                if model.faceIDFailures > 0 {
-                    Text("Échecs Face ID : \(model.faceIDFailures)").font(.footnote)
-                }
-
-                if model.emergencyAvailable {
-                    emergencySection
-                }
+                .padding(.horizontal, Theme.space6)
+                .padding(.vertical, Theme.space6)
+                .frame(maxWidth: 520)
+                .frame(maxWidth: .infinity)
             }
-            .padding(28)
         }
-        .foregroundStyle(.white)
-        .background(Color.red.ignoresSafeArea())
+        .preferredColorScheme(.light)
         .interactiveDismissDisabled()
         .sheet(isPresented: $scanningGrant) {
             QRScannerView { code in
@@ -52,30 +44,105 @@ struct AlertView: View {
         }
     }
 
+    private var header: some View {
+        VStack(spacing: Theme.space4) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: 52, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 112, height: 112)
+                .glassCircle(tint: .white)
+                .accessibilityHidden(true)
+                .padding(.top, Theme.space6)
+            Text(Self.title(for: trigger))
+                .font(Theme.display).foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+            if let trigger {
+                Text("Cause : \(trigger.label)")
+                    .font(Theme.bodyLarge).foregroundStyle(.white.opacity(0.9))
+                    .multilineTextAlignment(.center)
+            }
+            Text("Le coffre est fermé. La centrale a été prévenue.")
+                .font(Theme.bodyLarge).foregroundStyle(.white.opacity(0.9))
+                .multilineTextAlignment(.center)
+            Label("Verrouillage RobAir actif", systemImage: "lock.fill")
+                .font(Theme.labelLarge).foregroundStyle(.white)
+                .padding(.horizontal, Theme.space4).padding(.vertical, Theme.space2)
+                .background(.white.opacity(0.18), in: Capsule())
+        }
+    }
+
+    private var actions: some View {
+        VStack(spacing: Theme.space3) {
+            BigButton("Lever l'alerte avec Face ID", systemImage: "faceid", kind: .onDanger) {
+                Task { await model.liftAlertWithFaceID() }
+            }
+            if model.faceIDFailures > 0 {
+                Text(model.faceIDFailures == 1 ? "Face ID a échoué 1 fois." : "Face ID a échoué \(model.faceIDFailures) fois.")
+                    .font(Theme.bodyMedium).foregroundStyle(.white.opacity(0.9))
+            }
+        }
+        .padding(.top, Theme.space4)
+    }
+
     @ViewBuilder
     private var emergencySection: some View {
-        VStack(spacing: 14) {
-            Divider().background(.white)
-            Text("Déverrouillage de secours").font(.headline)
-            Text("Lève le verrouillage de RobAir (pas celui d'iOS). Le coffre exigera toujours Face ID.")
-                .font(.footnote).multilineTextAlignment(.center)
-            if let session = model.emergency {
-                Text("Code à comparer sur le Mac : \(session.request.shortCode)").bold()
+        if let session = model.emergency {
+            // Maquette 09 : code à comparer + QR de secours.
+            VStack(spacing: Theme.space4) {
+                Label("Déverrouillage de secours", systemImage: "lock.open")
+                    .font(Theme.headlineMedium).foregroundStyle(Theme.onSurface)
+                Text("Le même code doit s'afficher sur le Mac.")
+                    .font(Theme.bodyMedium).foregroundStyle(Theme.onSurfaceVariant)
+                    .multilineTextAlignment(.center)
+                CodeDigits(code: session.request.shortCode, size: 34)
+                    .minimumScaleFactor(0.6)
                 if let qr = try? QRPayload.encode(session.request, prefix: QRPayload.emergencyRequestPrefix) {
                     QRCodeImage(text: qr)
                         .frame(width: 220, height: 220)
-                        .padding(8)
-                        .background(.white)
+                        .padding(Theme.space3)
+                        .background(.white, in: RoundedRectangle(cornerRadius: Theme.radiusField, style: .continuous))
                 }
-                if let message = model.emergencyMessage { Text(message).font(.footnote).multilineTextAlignment(.center) }
-                Button("Scanner la réponse du Mac") { scanningGrant = true }
-                    .buttonStyle(.bordered)
-                    .tint(.white)
-            } else {
-                Button("Demander le déverrouillage à la centrale") { model.startEmergencyUnlock() }
-                    .buttonStyle(.bordered)
-                    .tint(.white)
+                if let message = model.emergencyMessage {
+                    Text(message).font(Theme.bodySmall).foregroundStyle(Theme.onSurfaceVariant)
+                        .multilineTextAlignment(.center)
+                }
+                Text("Cela lève le verrouillage de RobAir, pas celui de l'iPhone. Le coffre demandera toujours Face ID.")
+                    .font(Theme.bodySmall).foregroundStyle(Theme.outline)
+                    .multilineTextAlignment(.center)
+                BigButton("Scanner la réponse du Mac", systemImage: "qrcode.viewfinder") { scanningGrant = true }
             }
+            .padding(Theme.space6)
+            .frame(maxWidth: .infinity)
+            .background(Theme.surfaceContainerLowest.opacity(0.94),
+                        in: RoundedRectangle(cornerRadius: Theme.radiusHero, style: .continuous))
+        } else {
+            VStack(spacing: Theme.space2) {
+                Button {
+                    model.startEmergencyUnlock()
+                } label: {
+                    HStack(spacing: Theme.space2) {
+                        Text("Déverrouillage de secours par le Mac").font(Theme.headlineSmall)
+                        Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold))
+                    }
+                    .foregroundStyle(.white)
+                    .padding(.vertical, Theme.space3)
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                Text("Cela lève le verrouillage de RobAir, pas celui de l'iPhone. Le coffre demandera toujours Face ID.")
+                    .font(Theme.bodySmall).foregroundStyle(.white.opacity(0.8))
+                    .multilineTextAlignment(.center)
+            }
+        }
+    }
+
+    static func title(for trigger: TelemetryTrigger?) -> String {
+        switch trigger {
+        case .bleDisconnected?, .signalLow?: return "Balise hors de portée"
+        case .beaconProofFailed?: return "Balise non reconnue"
+        case .failSafe?: return "Verrouillage de sécurité"
+        default: return "Alerte RobAir"
         }
     }
 }

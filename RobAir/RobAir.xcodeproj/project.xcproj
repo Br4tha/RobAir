@@ -25,6 +25,12 @@
       ],
     }, {
       "kind": "group",
+      "path": "<PROJECT>/../Shared",
+      "children": [
+        { "path": "Theme.swift", "target-membership": [ "RobAir/compile-sources", "Centrale/compile-sources" ] },
+      ],
+    }, {
+      "kind": "group",
       "path": "<PROJECT>/../iOSApp",
       "children": [
         {

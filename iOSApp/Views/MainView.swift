@@ -1,4 +1,5 @@
 // MainView.swift (iPhone, Capteur) : état, armement, balise, centrale, coffre.
+// Habillage : maquettes Stitch 06 (désarmé), 07 (armé), 10 (coffre ouvert).
 
 import os
 import SwiftUI
@@ -9,67 +10,26 @@ struct MainView: View {
     @AppStorage("robair.mode") private var modeRaw = ""
     @State private var scanningBeacon = false
     @State private var confirmForgetCentrale = false
+    @State private var showMore = false
+
+    private var isArmed: Bool { model.protection == .armed }
 
     var body: some View {
-        List {
-            Section("Protection") {
-                StatusRow(title: "Surveillance", value: model.protection.label,
-                          color: model.protection == .armed ? .green : .secondary)
-                StatusRow(title: "Balise", value: model.beacon.label, color: model.beacon == .present ? .green : .orange)
-                if model.protection == .armed {
-                    Button("Désarmer (Face ID)") { Task { await model.disarm() } }
-                } else {
-                    Button("Armer la surveillance") { model.arm() }
-                        .disabled(model.beacon != .present)
+        ZStack {
+            AmbientBackground(mood: isArmed ? .protected : .calm)
+            ScrollView {
+                VStack(spacing: Theme.space6) {
+                    hero
+                    statusCard
+                    mainAction
+                    vaultCard
+                    beaconCard
+                    moreCard
                 }
-            }
-
-            Section {
-                StatusRow(title: "Canal", value: model.channel.label, color: model.channel == .established ? .green : .orange)
-                if model.channel != .established {
-                    Button("Se connecter (Face ID)") { Task { await model.connectToCentrale() } }
-                }
-                StatusRow(title: "Télémétrie en attente", value: "\(model.queuedTelemetry)", color: .secondary)
-                if let last = model.lastDelivery { Text(last).font(.caption).foregroundStyle(.secondary) }
-            } header: {
-                Text("Centrale (Mac)")
-            } footer: {
-                Text("Centrale : \(model.centrale?.serviceName ?? "-") · cet iPhone : \(model.iphoneShortID)")
-            }
-
-            Section("Coffre") {
-                if model.vaultOpen {
-                    TextEditor(text: $model.vaultText)
-                        .frame(minHeight: 160)
-                        .privacySensitive()
-                    Button("Enregistrer") { model.saveVault() }
-                    Button("Fermer le coffre", role: .destructive) { model.closeVault(save: true) }
-                } else {
-                    Button {
-                        Task { await model.openVault() }
-                    } label: {
-                        Label("Ouvrir avec Face ID", systemImage: "faceid")
-                    }
-                }
-            }
-
-            Section("Balise") {
-                // RT-2 : modifier la balise exige d'être désarmé + Face ID (vérifié aussi dans AppModel).
-                if model.beaconPaired {
-                    Button("Oublier la balise (Face ID)", role: .destructive) { Task { await model.forgetBeacon() } }
-                        .disabled(model.protection != .disarmed)
-                } else {
-                    Button("Scanner le QR code de la balise") { scanningBeacon = true }
-                        .disabled(model.protection != .disarmed)
-                }
-            }
-
-            Section("Avancé") {
-                Button("Envoyer une télémétrie de test") { model.sendTestTelemetry() }
-                Button("Oublier cette centrale (Face ID)", role: .destructive) { confirmForgetCentrale = true }
-                    .disabled(model.protection != .disarmed)
-                Button("Changer le rôle de cet iPhone") { modeRaw = "" }
-                    .disabled(model.protection != .disarmed)
+                .padding(.horizontal, Theme.space4)
+                .padding(.bottom, Theme.space6)
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
             }
         }
         .sheet(isPresented: $scanningBeacon) {
@@ -84,18 +44,193 @@ struct MainView: View {
             Button("Oublier et effacer", role: .destructive) { Task { await model.forgetCentrale() } }
         }
     }
-}
 
-struct StatusRow: View {
-    let title: String
-    let value: String
-    let color: Color
+    // MARK: Maquettes 06 / 07 : état de la protection
 
-    var body: some View {
-        HStack {
-            Text(title)
-            Spacer()
-            Text(value).foregroundStyle(color).multilineTextAlignment(.trailing)
+    private var hero: some View {
+        VStack(spacing: Theme.space3) {
+            HeroIcon(systemImage: isArmed ? "checkmark.shield.fill" : "shield",
+                     tint: isArmed ? Theme.success : Theme.neutral, size: 120)
+            Text(isArmed ? "Protégé" : "Non protégé")
+                .font(Theme.headlineLarge).foregroundStyle(Theme.onSurface)
+            Text(isArmed ? "La surveillance est active." : "La surveillance est en pause.")
+                .font(Theme.bodyLarge).foregroundStyle(Theme.onSurfaceVariant)
+        }
+        .padding(.top, Theme.space4)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var statusCard: some View {
+        VStack(spacing: Theme.space4) {
+            StateRow(systemImage: "dot.radiowaves.left.and.right", title: "Balise",
+                     value: Self.beaconWord(model.beacon), color: Self.beaconColor(model.beacon))
+            Divider().overlay(Theme.outlineVariant.opacity(0.5))
+            StateRow(systemImage: "laptopcomputer", title: "Centrale",
+                     value: Self.channelWord(model.channel),
+                     color: model.channel == .established ? Theme.success : Theme.warning)
+            Divider().overlay(Theme.outlineVariant.opacity(0.5))
+            StateRow(systemImage: model.vaultOpen ? "lock.open.fill" : "lock.fill", title: "Coffre",
+                     value: model.vaultOpen ? "Ouvert" : "Fermé",
+                     color: model.vaultOpen ? Theme.primary : Theme.onSurfaceVariant)
+        }
+        .padding(Theme.space4)
+        .glassCard()
+    }
+
+    @ViewBuilder
+    private var mainAction: some View {
+        VStack(spacing: Theme.space3) {
+            if isArmed {
+                BigButton("Désarmer avec Face ID", systemImage: "faceid", kind: .secondary) {
+                    Task { await model.disarm() }
+                }
+            } else {
+                BigButton("Armer la surveillance", systemImage: "lock.shield.fill") { model.arm() }
+                    .disabled(model.beacon != .present)
+                if model.beacon != .present {
+                    Text("Gardez la balise près de cet iPhone pour pouvoir armer.")
+                        .font(Theme.bodyMedium).foregroundStyle(Theme.onSurfaceVariant)
+                        .multilineTextAlignment(.center)
+                }
+            }
+            if model.channel != .established {
+                BigButton("Se connecter à la centrale", systemImage: "faceid", kind: .secondary) {
+                    Task { await model.connectToCentrale() }
+                }
+            }
+        }
+        .glassGroup()
+    }
+
+    // MARK: Maquette 10 : coffre
+
+    private var vaultCard: some View {
+        VStack(alignment: .leading, spacing: Theme.space4) {
+            cardHeader(model.vaultOpen ? "Coffre ouvert" : "Coffre",
+                       systemImage: model.vaultOpen ? "lock.open.fill" : "lock.fill",
+                       tint: model.vaultOpen ? Theme.success : Theme.primary)
+            if model.vaultOpen {
+                TextEditor(text: $model.vaultText)
+                    .font(Theme.bodyLarge)
+                    .scrollContentBackground(.hidden)
+                    .padding(Theme.space2)
+                    .frame(minHeight: 160)
+                    .background(Theme.surfaceContainerLowest.opacity(0.75),
+                                in: RoundedRectangle(cornerRadius: Theme.radiusField, style: .continuous))
+                    .privacySensitive()
+                Label("Le coffre se referme tout seul en cas d'alerte.", systemImage: "info.circle")
+                    .font(Theme.bodySmall).foregroundStyle(Theme.onSurfaceVariant)
+                BigButton("Enregistrer", systemImage: "square.and.arrow.down", kind: .secondary) { model.saveVault() }
+                BigButton("Fermer le coffre", systemImage: "lock.fill") { model.closeVault(save: true) }
+            } else {
+                Text("Vos notes secrètes, protégées par Face ID.")
+                    .font(Theme.bodyMedium).foregroundStyle(Theme.onSurfaceVariant)
+                BigButton("Ouvrir avec Face ID", systemImage: "faceid", kind: .secondary) {
+                    Task { await model.openVault() }
+                }
+            }
+        }
+        .padding(Theme.space4)
+        .glassCard()
+    }
+
+    // MARK: Balise
+
+    private var beaconCard: some View {
+        VStack(alignment: .leading, spacing: Theme.space4) {
+            cardHeader("Balise", systemImage: "dot.radiowaves.left.and.right", tint: Theme.primary)
+            // RT-2 : modifier la balise exige d'être désarmé + Face ID (vérifié aussi dans AppModel).
+            if model.beaconPaired {
+                BigButton("Oublier la balise (Face ID)", systemImage: "trash", kind: .destructive) {
+                    Task { await model.forgetBeacon() }
+                }
+                .disabled(model.protection != .disarmed)
+            } else {
+                Text("Sur l'autre iPhone, ouvrez RobAir en mode Balise et affichez son QR code.")
+                    .font(Theme.bodyMedium).foregroundStyle(Theme.onSurfaceVariant)
+                BigButton("Scanner le QR code de la balise", systemImage: "qrcode.viewfinder") { scanningBeacon = true }
+                    .disabled(model.protection != .disarmed)
+            }
+        }
+        .padding(Theme.space4)
+        .glassCard()
+    }
+
+    // MARK: Réglages (repliés : rarement utiles)
+
+    private var moreCard: some View {
+        VStack(alignment: .leading, spacing: Theme.space4) {
+            Button {
+                withAnimation(.snappy) { showMore.toggle() }
+            } label: {
+                HStack {
+                    cardHeader("Réglages", systemImage: "gearshape", tint: Theme.onSurfaceVariant)
+                    Spacer()
+                    Image(systemName: showMore ? "chevron.up" : "chevron.down")
+                        .font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.outline)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if showMore {
+                if let last = model.lastDelivery {
+                    Text(last).font(Theme.bodySmall).foregroundStyle(Theme.onSurfaceVariant)
+                }
+                if model.queuedTelemetry > 0 {
+                    Text("Messages en attente d'envoi : \(model.queuedTelemetry)")
+                        .font(Theme.bodySmall).foregroundStyle(Theme.onSurfaceVariant)
+                }
+                BigButton("Envoyer un essai à la centrale", systemImage: "paperplane", kind: .secondary) {
+                    model.sendTestTelemetry()
+                }
+                BigButton("Changer le rôle de cet iPhone", systemImage: "arrow.left.arrow.right", kind: .secondary) {
+                    modeRaw = ""
+                }
+                .disabled(model.protection != .disarmed)
+                BigButton("Oublier cette centrale (Face ID)", systemImage: "trash", kind: .destructive) {
+                    confirmForgetCentrale = true
+                }
+                .disabled(model.protection != .disarmed)
+            }
+        }
+        .padding(Theme.space4)
+        .glassCard()
+    }
+
+    private func cardHeader(_ title: String, systemImage: String, tint: Color) -> some View {
+        Label {
+            Text(title).font(Theme.headlineMedium).foregroundStyle(Theme.onSurface)
+        } icon: {
+            Image(systemName: systemImage).foregroundStyle(tint)
+        }
+    }
+
+    // MARK: Mots de tous les jours (jamais de chiffre de signal)
+
+    static func beaconWord(_ status: BeaconStatus) -> String {
+        switch status {
+        case .present: return "Proche"
+        case .absent: return "Loin"
+        case .unknown: return "Vérification…"
+        case .unpaired: return "Pas encore liée"
+        }
+    }
+
+    static func beaconColor(_ status: BeaconStatus) -> Color {
+        switch status {
+        case .present: return Theme.success
+        case .absent: return Theme.danger
+        case .unknown, .unpaired: return Theme.warning
+        }
+    }
+
+    static func channelWord(_ state: ChannelClient.State) -> String {
+        switch state {
+        case .established: return "Connectée"
+        case .connecting, .handshaking: return "Connexion…"
+        case .idle: return "Pas connectée"
+        case .failed: return "Injoignable"
         }
     }
 }
@@ -105,20 +240,29 @@ struct ChallengeView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        VStack(spacing: 20) {
-            Image(systemName: "desktopcomputer").font(.system(size: 56))
-            Text("La centrale demande").font(.title2.bold())
-            Text(model.pendingChallenge?.action.label ?? "").font(.title3)
-            Text("Confirmez seulement si c'est vous qui l'avez demandé sur le Mac.")
-                .multilineTextAlignment(.center).foregroundStyle(.secondary)
-            Button {
-                Task { await model.respondToChallenge() }
-            } label: {
-                Label("Confirmer avec Face ID", systemImage: "faceid").frame(maxWidth: .infinity)
+        ZStack {
+            AmbientBackground()
+            VStack(spacing: Theme.space6) {
+                Spacer(minLength: 0)
+                HeroIcon(systemImage: "laptopcomputer", size: 104)
+                VStack(spacing: Theme.space2) {
+                    Text("La centrale demande").font(Theme.headlineLarge).foregroundStyle(Theme.onSurface)
+                    Text(model.pendingChallenge?.action.label ?? "")
+                        .font(Theme.headlineMedium).foregroundStyle(Theme.primary)
+                        .multilineTextAlignment(.center)
+                }
+                WarningNote(text: "Confirmez seulement si c'est vous qui l'avez demandé sur le Mac.")
+                Spacer(minLength: 0)
+                VStack(spacing: Theme.space3) {
+                    BigButton("Confirmer avec Face ID", systemImage: "faceid") {
+                        Task { await model.respondToChallenge() }
+                    }
+                    BigButton("Refuser", systemImage: "xmark", kind: .secondary) { model.declineChallenge() }
+                }
+                .glassGroup()
             }
-            .buttonStyle(.borderedProminent)
-            Button("Refuser", role: .cancel) { model.declineChallenge() }
+            .padding(Theme.space6)
         }
-        .padding(32)
+        .preferredColorScheme(.light)
     }
 }
