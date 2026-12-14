@@ -35,7 +35,7 @@ flowchart LR
     C <-->|"Wi-Fi local : session E2E<br/>(Face ID côté iPhone)"| S
     T -->|"Wi-Fi local : enveloppe HPKE"| S
     T -->|"hors portée : HTTPS + pin"| R
-    CM -->|"interroge toutes les 30 s<br/>pendant une alerte"| R
+    CM -->|"interroge toutes les 30 s<br/>en permanence"| R
     S --> CM --> J
 ```
 
@@ -82,6 +82,7 @@ Relevés en formalisant les protocoles. **À valider en équipe** : chaque point
 | 12 | §2.3 : stack du relais « à trancher au J2 » | — | **Python 3, bibliothèque standard uniquement** : zéro dépendance tierce (voir §11 et [relay/README.md](../relay/README.md)). |
 | 13 | Mac « balise » (ancienne architecture) | La balise est désormais le 2e iPhone | Le Mac n'utilise plus le Bluetooth : l'entitlement a été retiré (moindre privilège). |
 | 14 | État après redémarrage | Si iOS tue l'app en alerte, l'alerte ne doit pas disparaître | L'état armé ou en alerte est **persisté** dans le Keychain. Un chien de garde passe en alerte si l'app est armée mais que la balise n'est pas confirmée dans les 20 s. |
+| 15 | §2.2 : le Mac interroge le relais « toutes les 30 s pendant une alerte » | Le Mac n'est en alerte que s'il l'a déjà apprise. Une alerte qui n'arrive **que** par le relais (iPhone sur un autre réseau) n'est donc jamais relevée, sauf clic manuel ou redémarrage (constat **N-1**, audit du 13/12, sévérité haute) | Le Mac interroge le relais **en permanence**, toutes les 30 s (`relayPollInterval`), avec un drapeau `relayPollInFlight` contre les interrogations qui se chevauchent. Coût : 2 requêtes/min, sous la limite de 60/min du relais (§11). Le relais voit désormais l'activité du Mac même hors alerte (méta-donnée de présence, pas de contenu). Interroger plus vite pendant une alerte : lot 3 du plan correctif. |
 
 ## 4. Appairages (§3.2 et §3.9)
 
@@ -187,7 +188,7 @@ sequenceDiagram
         M->>I: TELEMETRY_ACK {ackSecret}
     else hors de portée
         I->>R: POST /messages (jeton d'écriture, TLS 1.3 + pin)
-        M->>R: GET toutes les 30 s pendant l'alerte (jeton de lecture)
+        M->>R: GET toutes les 30 s, en permanence (jeton de lecture)
         M->>R: DELETE après traitement
     end
     I->>I: retire de la file une fois acquitté

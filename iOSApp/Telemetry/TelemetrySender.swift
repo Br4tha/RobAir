@@ -114,8 +114,9 @@ final class TelemetrySender {
         let limit = now.addingTimeInterval(-RobAirConstants.telemetryMaxAge).millisecondsSince1970
         let before = items.count
         items.removeAll { ($0.createdAtMs ?? UInt64.max) < limit }
-        if items.count != before {
-            Log.app.notice("File de télémétrie : \(before - items.count) message(s) de plus de 72 h abandonné(s)")
+        let dropped = before - items.count
+        if dropped > 0 {
+            Log.app.notice("File de télémétrie : \(dropped) message(s) de plus de 72 h abandonné(s)")
             persist()
         }
     }

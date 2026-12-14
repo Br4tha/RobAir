@@ -117,3 +117,13 @@
 * **Corrections humaines :** l'IA a **refusé d'inventer** des failles présentées comme corrigées : ce serait falsifier l'audit. Ce n'était de toute façon pas nécessaire, puisque trois failles réelles ont été trouvées. _À compléter : relecture du diff par l'architecte._
 * **Validation et tests :** `swift test` : 105 tests verts (exécutés sous Linux avec swift-crypto, puis relancés sur macOS le 10/12/2026 : 105/105). Corrections iPhone et Mac non compilées par l'IA : à compiler dans Xcode, puis scénarios du rapport §6 sur appareil.
 * **Relecteur :** _à compléter (architecte sécurité : code crypto et réseau)_
+
+### Entrée #11 - [Date : 14/12/2026]
+* **Rôle demandeur :** chef de projet
+* **Tâche visée :** lot 0 du plan correctif du 13/12 (audit v2 de l'architecte) : relecture du correctif N-1, puis C-12, C-13, C-15 et mise à jour de la doc.
+* **Prompt exact utilisé :**
+  > « Voici ce que Samuel m'a envoyé : [message de Samuel : appliquer `fix-n1-poll-relais.patch`, relire, commiter, mettre à jour J2 §2.2, puis C-12, C-13, C-15] J'ai mis les PJ a la racine : audit-securite-2026-12-13.md, fix-n1-poll-relais.patch, plan-correctif-2026-12-13.md »
+* **Code proposé par l'IA :** relecture du patch N-1 (s'applique sur `e63db48` et sur `4c5b3e0` (redesign), logique correcte : le drapeau `relayPollInFlight` est toujours relâché par `defer`, et chaque requête expire à 10 s). Référence corrigée dans `Constants.swift` (la règle « pendant une alerte » venait du J1 §2.2). Écart 15 ajouté au J2 §3, diagrammes J2 mis à jour. C-12 : `cleanup.sh` lit le préfixe avant d'effacer `Signing.local.xcconfig`, puis efface le conteneur de la centrale et ses éléments du trousseau classique. C-13 : `setup.sh` refuse un Team ID qui ne fait pas 10 caractères `A-Z0-9`. C-15 : cible iOS alignée sur 17.6 (`Base.xcconfig`, ligne 27.2 retirée du niveau projet, docs).
+* **Corrections humaines :** _à compléter après relecture de l'architecte._
+* **Validation et tests :** scripts : `sh -n` et essais du filtre Team ID et du nettoyage dans un faux `$HOME` (sous Linux). RobAirKit : seul un commentaire change. _À faire sur Mac : `swift test`, `xcodebuild` Centrale et RobAir, puis essai iPhone sur un autre réseau que le Mac (l'alerte doit apparaître en moins de 30 s)._
+* **Relecteur :** _à compléter (architecte sécurité)_

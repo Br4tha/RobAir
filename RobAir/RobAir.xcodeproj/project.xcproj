@@ -1,8 +1,8 @@
 {
   "default-configuration": "Release",
   "configurations": [
-    "Debug",
-    "Release",
+    { "name": "Debug", "file": "Config/Base.xcconfig" },
+    { "name": "Release", "file": "Config/Base.xcconfig" },
   ],
   "localizations": {
     "development": "en",
@@ -18,6 +18,18 @@
   ],
   "files": [
     {
+      "kind": "group",
+      "path": "<PROJECT>/../Config",
+      "children": [
+        { "path": "Base.xcconfig" },
+      ],
+    }, {
+      "kind": "group",
+      "path": "<PROJECT>/../Shared",
+      "children": [
+        { "path": "Theme.swift", "target-membership": [ "RobAir/compile-sources", "Centrale/compile-sources" ] },
+      ],
+    }, {
       "kind": "group",
       "path": "<PROJECT>/../iOSApp",
       "children": [
@@ -78,13 +90,45 @@
         { "path": "Log.swift", "target-membership": [ "RobAir/compile-sources" ] },
         { "path": "RobAirApp.swift", "target-membership": [ "RobAir/compile-sources" ] },
       ],
+    }, {
+      "kind": "group",
+      "path": "<PROJECT>/../MacApp",
+      "children": [
+        {
+          "kind": "group",
+          "path": "Network",
+          "children": [
+            { "path": "ChannelServer.swift", "target-membership": [ "Centrale/compile-sources" ] },
+          ],
+        }, {
+          "kind": "group",
+          "path": "Security",
+          "children": [
+            { "path": "MacStores.swift", "target-membership": [ "Centrale/compile-sources" ] },
+          ],
+        }, {
+          "kind": "group",
+          "path": "Views",
+          "children": [
+            { "path": "DashboardView.swift", "target-membership": [ "Centrale/compile-sources" ] },
+            { "path": "PairingSheet.swift", "target-membership": [ "Centrale/compile-sources" ] },
+            { "path": "QRWebcamScanner.swift", "target-membership": [ "Centrale/compile-sources" ] },
+          ],
+        },
+        { "path": "Centrale.entitlements" },
+        { "path": "CentraleApp.swift", "target-membership": [ "Centrale/compile-sources" ] },
+        { "path": "CentraleModel.swift", "target-membership": [ "Centrale/compile-sources" ] },
+        { "path": "Info.plist" },
+        { "path": "Log.swift", "target-membership": [ "Centrale/compile-sources" ] },
+      ],
     },
-    { "kind": "folder", "path": "RobAir", "target-membership": [ "RobAir" ] },
+    { "kind": "folder", "path": "RobAir", "target-membership": [ "RobAir", "Centrale" ] },
     {
       "kind": "group",
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/RobAir.app", "id": "AC78567130B4511A003718FD", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/Centrale.app", "id": "AC78567330B4511A003718FD", "type": "wrapper.application", "index": false },
       ],
     },
   ],
@@ -124,7 +168,7 @@
           "@executable_path/Frameworks",
         ],
         "MARKETING_VERSION": "1.0",
-        "PRODUCT_BUNDLE_IDENTIFIER": "fr.m2.samueld.RobAir",
+        "PRODUCT_BUNDLE_IDENTIFIER": "$(ROBAIR_BUNDLE_PREFIX).RobAir",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
         "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
@@ -133,6 +177,45 @@
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
         "SWIFT_VERSION": "5.0",
         "TARGETED_DEVICE_FAMILY": "1,2",
+      },
+    }, {
+      "name": "Centrale",
+      "id": "AC78567230B4511A003718FD",
+      "product": "Products/Centrale.app",
+      "product-type": "application",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "package-product-members": [
+        {
+          "product-name": "RobAirKit",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+      ],
+      "build-settings": {
+        "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
+        "CODE_SIGN_ENTITLEMENTS": "../MacApp/Centrale.entitlements",
+        "CODE_SIGN_STYLE": "Automatic",
+        "COMBINE_HIDPI_IMAGES": "YES",
+        "CURRENT_PROJECT_VERSION": "1",
+        "ENABLE_HARDENED_RUNTIME": "YES",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "../MacApp/Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "RobAir Centrale",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/../Frameworks",
+        ],
+        "MACOSX_DEPLOYMENT_TARGET": "14.0",
+        "MARKETING_VERSION": "1.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "$(ROBAIR_BUNDLE_PREFIX).Centrale",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SDKROOT": "macosx",
+        "SUPPORTED_PLATFORMS": "macosx",
+        "SWIFT_EMIT_LOC_STRINGS": "YES",
+        "SWIFT_VERSION": "5.0",
       },
     },
   ],
@@ -188,7 +271,6 @@
     "GCC_WARN_UNINITIALIZED_AUTOS": "YES_AGGRESSIVE",
     "GCC_WARN_UNUSED_FUNCTION": "YES",
     "GCC_WARN_UNUSED_VARIABLE": "YES",
-    "IPHONEOS_DEPLOYMENT_TARGET": "27.2",
     "LOCALIZATION_PREFERS_STRING_CATALOGS": "YES",
     "MTL_ENABLE_DEBUG_INFO[config=Debug]": "INCLUDE_SOURCE",
     "MTL_ENABLE_DEBUG_INFO[config=Release]": "NO",

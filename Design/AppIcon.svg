@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Icône RobAir « Bouclier + ondes ». Carré plein, sans transparence : iOS et macOS posent eux-mêmes le masque. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a9bff"/>
+      <stop offset="1" stop-color="#0a6fe0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.32" r="0.6">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <!-- Ondes de balise : 3 arcs de chaque côté, centrés sur le bouclier -->
+  <g fill="none" stroke="#ffffff" stroke-width="38" stroke-linecap="round">
+    <path d="M 270.4 384.6 A 280 280 0 0 0 270.4 663.4" opacity="0.9"/>
+    <path d="M 753.6 384.6 A 280 280 0 0 1 753.6 663.4" opacity="0.9"/>
+    <path d="M 205.3 339.4 A 360 360 0 0 0 205.3 708.6" opacity="0.6"/>
+    <path d="M 818.7 339.4 A 360 360 0 0 1 818.7 708.6" opacity="0.6"/>
+    <path d="M 140.3 294.2 A 440 440 0 0 0 140.3 753.8" opacity="0.32"/>
+    <path d="M 883.7 294.2 A 440 440 0 0 1 883.7 753.8" opacity="0.32"/>
+  </g>
+  <!-- Bouclier blanc -->
+  <path d="M 512 300 C 572 338 636 356 700 360 L 700 548 C 700 650 628 724 512 772 C 396 724 324 650 324 548 L 324 360 C 388 356 452 338 512 300 Z" fill="#ffffff"/>
+  <!-- Point de balise au cœur du bouclier -->
+  <circle cx="512" cy="530" r="62" fill="#0a84ff"/>
+</svg>
