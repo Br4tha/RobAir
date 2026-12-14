@@ -10,6 +10,9 @@ echo "Xcode : $(xcodebuild -version | head -1)"
 
 printf "Team ID (Xcode > Settings > Accounts, compte gratuit « Personal Team ») : "
 read -r TEAM
+# C-13 (audit du 13/12) : un Team ID Apple fait exactement 10 caractères, majuscules et chiffres.
+case "$TEAM" in ??????????) ;; *) echo "Team ID invalide : 10 caractères attendus." >&2; exit 1 ;; esac
+case "$TEAM" in *[!A-Z0-9]*) echo "Team ID invalide : majuscules et chiffres uniquement." >&2; exit 1 ;; esac
 printf "Préfixe d'identifiant (ex. fr.m2.prenomnom) : "
 read -r PREFIX
 case "$PREFIX" in *[!a-zA-Z0-9.-]*|"") echo "Préfixe invalide." >&2; exit 1 ;; esac
