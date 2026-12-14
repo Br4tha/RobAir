@@ -8,37 +8,58 @@ import AppKit
 import CoreImage.CIFilterBuiltins
 import RobAirKit
 
+// Habillage : maquettes Stitch mac-1 (appairer) et mac-3 (secours).
 struct PairingSheet: View {
     @EnvironmentObject private var model: CentraleModel
 
     var body: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: Theme.space6) {
             if let pending = model.pendingPairing {
-                Text("Comparez les empreintes").font(.title2.bold())
-                Text("L'iPhone doit afficher exactement la même empreinte.").foregroundStyle(.secondary)
-                Text(pending.fingerprint).font(.system(size: 56, weight: .bold, design: .monospaced))
-                Text("Empreintes différentes = quelqu'un s'interpose : refusez.").font(.callout).foregroundStyle(.orange)
-                HStack {
-                    Button("Refuser", role: .destructive) { model.confirmPairing(false) }
-                    Button("Identiques : confirmer (Touch ID)") { model.confirmPairing(true) }
-                        .buttonStyle(.borderedProminent)
+                HeroIcon(systemImage: "iphone", size: 72)
+                VStack(spacing: Theme.space2) {
+                    Text("Comparez les codes").font(Theme.headlineLarge).foregroundStyle(Theme.onSurface)
+                    Text("L'iPhone doit afficher exactement le même code.")
+                        .font(Theme.bodyLarge).foregroundStyle(Theme.onSurfaceVariant)
+                }
+                CodeDigits(code: pending.fingerprint, size: 46)
+                    .padding(Theme.space6)
+                    .glassCard()
+                WarningNote(text: "Code différent ? Quelqu'un s'interpose : refusez.")
+                HStack(spacing: Theme.space3) {
+                    BigButton("Refuser", systemImage: "xmark", kind: .destructive) { model.confirmPairing(false) }
+                    BigButton("Identiques : confirmer (Touch ID)", systemImage: "touchid") { model.confirmPairing(true) }
                         .keyboardShortcut(.defaultAction)
                 }
+                .glassGroup()
             } else if let invitation = model.invitation {
-                Text("Scannez ce QR code avec RobAir (mode Capteur)").font(.title2.bold())
+                VStack(spacing: Theme.space2) {
+                    Text("Appairer un iPhone").font(Theme.headlineLarge).foregroundStyle(Theme.onSurface)
+                    Text("Ouvrez RobAir sur l'iPhone à protéger (mode Capteur) et scannez ce QR code.")
+                        .font(Theme.bodyLarge).foregroundStyle(Theme.onSurfaceVariant)
+                        .multilineTextAlignment(.center)
+                }
                 if let text = try? invitation.encodedForQRCode() {
-                    QRImage(text: text).frame(width: 300, height: 300)
+                    QRImage(text: text)
+                        .frame(width: 280, height: 280)
+                        .padding(Theme.space4)
+                        .background(.white, in: RoundedRectangle(cornerRadius: Theme.radiusCard, style: .continuous))
+                        .shadow(color: Theme.primary.opacity(0.12), radius: 18, y: 8)
                 }
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     let remaining = Int(Date(millisecondsSince1970: invitation.expiresAtMs).timeIntervalSince(context.date))
-                    Text(remaining > 0 ? "Expire dans \(remaining) s · usage unique" : "Invitation expirée")
-                        .foregroundStyle(remaining > 0 ? Color.secondary : Color.red)
+                    Label(remaining > 0 ? "Valable encore \(remaining) s · une seule fois" : "Ce QR code a expiré",
+                          systemImage: "timer")
+                        .font(Theme.bodyMedium)
+                        .foregroundStyle(remaining > 0 ? Theme.onSurfaceVariant : Theme.danger)
                 }
-                Button("Annuler") { model.cancelPairing() }
+                BigButton("Annuler", kind: .secondary) { model.cancelPairing() }
+                    .frame(maxWidth: 240)
             }
         }
         .padding(32)
-        .frame(minWidth: 440)
+        .frame(minWidth: 480)
+        .background(AmbientBackground())
+        .preferredColorScheme(.light)
     }
 }
 
@@ -46,30 +67,44 @@ struct EmergencySheet: View {
     @EnvironmentObject private var model: CentraleModel
 
     var body: some View {
-        VStack(spacing: 18) {
-            Image(systemName: "key.fill").font(.system(size: 44))
-            Text("Demande de déverrouillage de secours").font(.title2.bold())
+        VStack(spacing: Theme.space6) {
+            HeroIcon(systemImage: "lock.open", tint: Theme.warning, size: 72)
+            VStack(spacing: Theme.space2) {
+                Text("Déverrouillage de secours").font(Theme.headlineLarge).foregroundStyle(Theme.onSurface)
+                Text("L'iPhone demande un déverrouillage.")
+                    .font(Theme.bodyLarge).foregroundStyle(Theme.onSurfaceVariant)
+            }
             if let pending = model.pendingEmergency {
-                Text("Vérifiez que l'iPhone affiche ce code :")
-                Text(pending.request.shortCode).font(.system(size: 48, weight: .bold, design: .monospaced))
-                Text("Une demande réseau peut être forgée : n'autorisez que si vous voyez l'iPhone et le même code.")
-                    .font(.callout).foregroundStyle(.orange).multilineTextAlignment(.center)
+                VStack(spacing: Theme.space3) {
+                    Text("Vérifiez que l'iPhone affiche ce code :").font(Theme.bodyMedium).foregroundStyle(Theme.onSurfaceVariant)
+                    CodeDigits(code: pending.request.shortCode, size: 44)
+                }
+                .padding(Theme.space6)
+                .glassCard()
+                WarningNote(text: "Une demande peut être fausse : n'autorisez que si vous voyez l'iPhone et le même code.")
             }
             if let grant = model.emergencyGrantQR {
-                Text("Accordé. Si l'iPhone ne l'a pas reçu par le réseau, faites-lui scanner ce QR code :")
+                Text("Accordé. Si l'iPhone ne l'a pas reçu, faites-lui scanner ce QR code :")
+                    .font(Theme.bodyMedium).foregroundStyle(Theme.onSurface)
                     .multilineTextAlignment(.center)
-                QRImage(text: grant).frame(width: 260, height: 260)
-                Button("Fermer") { model.dismissEmergency() }
+                QRImage(text: grant)
+                    .frame(width: 240, height: 240)
+                    .padding(Theme.space4)
+                    .background(.white, in: RoundedRectangle(cornerRadius: Theme.radiusCard, style: .continuous))
+                BigButton("Fermer", kind: .secondary) { model.dismissEmergency() }
+                    .frame(maxWidth: 240)
             } else {
-                HStack {
-                    Button("Refuser", role: .destructive) { model.dismissEmergency() }
-                    Button("Autoriser (Touch ID)") { model.grantEmergency() }
-                        .buttonStyle(.borderedProminent)
+                HStack(spacing: Theme.space3) {
+                    BigButton("Refuser", systemImage: "xmark", kind: .destructive) { model.dismissEmergency() }
+                    BigButton("Autoriser (Touch ID)", systemImage: "touchid") { model.grantEmergency() }
                 }
+                .glassGroup()
             }
         }
         .padding(32)
-        .frame(minWidth: 460)
+        .frame(minWidth: 500)
+        .background(AmbientBackground())
+        .preferredColorScheme(.light)
     }
 }
 

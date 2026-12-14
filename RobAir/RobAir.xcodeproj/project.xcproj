@@ -25,6 +25,12 @@
       ],
     }, {
       "kind": "group",
+      "path": "<PROJECT>/../Shared",
+      "children": [
+        { "path": "Theme.swift", "target-membership": [ "RobAir/compile-sources", "Centrale/compile-sources" ] },
+      ],
+    }, {
+      "kind": "group",
       "path": "<PROJECT>/../iOSApp",
       "children": [
         {
@@ -265,7 +271,6 @@
     "GCC_WARN_UNINITIALIZED_AUTOS": "YES_AGGRESSIVE",
     "GCC_WARN_UNUSED_FUNCTION": "YES",
     "GCC_WARN_UNUSED_VARIABLE": "YES",
-    "IPHONEOS_DEPLOYMENT_TARGET": "27.2",
     "LOCALIZATION_PREFERS_STRING_CATALOGS": "YES",
     "MTL_ENABLE_DEBUG_INFO[config=Debug]": "INCLUDE_SOURCE",
     "MTL_ENABLE_DEBUG_INFO[config=Release]": "NO",

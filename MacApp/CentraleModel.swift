@@ -106,12 +106,13 @@ final class CentraleModel: ObservableObject {
     private var emergencyRequests: [Date] = []
     private var timer: Timer?
     private var relayTimer: Timer?
+    private var relayPollInFlight = false
 
     init() {
         boot()
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.tick() }
         relayTimer = Timer.scheduledTimer(withTimeInterval: RobAirConstants.relayPollInterval, repeats: true) { [weak self] _ in
-            guard let self, self.alertActive else { return }   // §2.2 : interrogation toutes les 30 s pendant une alerte
+            guard let self else { return }   // N-1 (audit 13/12) : interrogation permanente toutes les 30 s, sinon une alerte arrivée uniquement par le relais n'est jamais relevée
             self.pollRelay()
         }
     }
@@ -412,7 +413,10 @@ final class CentraleModel: ObservableObject {
 
     func pollRelay() {
         guard let settings = relaySettings, let mailbox = paired?.mailbox, let client = try? RelayClient(info: settings.info) else { return }
+        guard !relayPollInFlight else { return }
+        relayPollInFlight = true
         Task { @MainActor in
+            defer { relayPollInFlight = false }
             do {
                 let messages = try await client.fetch(mailboxID: mailbox.mailboxID, readToken: mailbox.readToken)
                 for message in messages {

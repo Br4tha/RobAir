@@ -59,7 +59,7 @@ public enum RobAirConstants {
     // MARK: Télémétrie (§3.5)
     public static let telemetryInterval: TimeInterval = 15
     public static let telemetryQueueMax = 100
-    /// Le Mac interroge le relais à cet intervalle pendant une alerte (§2.2).
+    /// Le Mac interroge le relais à cet intervalle, en permanence (N-1, audit du 13/12 ; écart 15 du J2 : le J1 §2.2 prévoyait « pendant une alerte » seulement).
     public static let relayPollInterval: TimeInterval = 30
     /// Rotation de la clé de chiffrement HPKE du Mac (K_enc_Mac).
     public static let encryptionKeyRotation: TimeInterval = 7 * 24 * 3600
