@@ -31,12 +31,12 @@ sh scripts/setup.sh
 
 Le script crée ensuite `Config/Signing.local.xcconfig`. Ce fichier est ignoré par git, et c'est voulu : il ne doit jamais être commité. Puis le script lance les tests du module.
 
-**Résultat attendu :** `Tests OK.`, avec 103 tests exécutés. En cas d'échec, s'arrêter là et noter la sortie dans le journal IA.
+**Résultat attendu :** `Tests OK.`, avec 105 tests exécutés. En cas d'échec, s'arrêter là et noter la sortie dans le journal IA.
 
 ## 2. Vérifier le module seul (facultatif, rapide)
 
 ```bash
-cd RobAirKit && swift test          # 103 tests, toute la crypto et la logique de sécurité
+cd RobAirKit && swift test          # 105 tests, toute la crypto et la logique de sécurité
 cd ../relay && python3 -m unittest  # 15 tests du relais (seulement si l'extension P2 est retenue)
 ```
 

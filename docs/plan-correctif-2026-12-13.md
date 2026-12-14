@@ -20,9 +20,9 @@ Les efforts sont des estimations.
 | Lot | Constats | Sévérité max | Effort estimé | Quand |
 |---|---|---|---|---|
 | 0 | N-1, C-12, C-13, C-15 | Haute (N-1) | environ 1 h | Avant la soutenance |
-| 1 | F1, N-2, F3, F4 | Moyenne | 1,5 à 2 j | Après la soutenance |
-| 2 | F2, F5, F6, C-10, C-11 | Moyenne (F2) | environ 1 j | Après la soutenance |
-| 3 | C-3, C-4, C-7, C-8, N-3, N-4, N-5, poll rapide en alerte | Moyenne | environ 1,5 j | Après la soutenance |
+| 1 | F1, N-2, F3, F4, S-3 | Moyenne | 1,5 à 2 j | Après la soutenance |
+| 2 | F2, F5, F6, C-10, C-11, S-4, S-5 | Moyenne (F2) | environ 1 j | Après la soutenance |
+| 3 | C-3, C-4, C-7, C-8, N-3, N-4, N-5, poll rapide en alerte, S-1, S-2 | Moyenne | environ 1,5 j | Après la soutenance |
 | 4 | C-9 | Basse | environ 0,5 j | Après la soutenance |
 
 ## 3. Lot 0 : avant la soutenance
@@ -56,6 +56,7 @@ Branche : `fix/f1-n2-appairage`. Après la soutenance.
 | N-2 | Moyenne | CentraleModel.swift:285-293, :313-318 ; ChannelServer.swift:217-221 |
 | F3 | Basse | Handshake.swift:171-180 ; CentraleModel.swift:146-155 |
 | F4 | Basse | Challenges.swift:148-153 |
+| S-3 | Moyenne | CentraleModel.swift:236-240 ; DashboardView.swift:210 |
 
 **F1 : engagement + SAS à 8 chiffres.**
 1. L'iPhone envoie d'abord un hash de ses clés publiques, avec séparation de domaine, plus un nonce de 32 octets.
@@ -73,6 +74,8 @@ Piste de l'audit, à garder : le Mac n'enregistre l'appairage qu'après un accus
 
 **F4.** Code de secours d'au moins environ 40 bits, ou limite de tentatives.
 
+**S-3 (relevé par Samuel, 14/12) : « Oublier cet iPhone » sans authentification.** Le bouton de la Centrale retire le capteur de la surveillance (appairage effacé, boîte du relais fermée, alerte levée) sans confirmation ni Touch ID. Quelqu'un qui a accès au Mac déverrouillé peut donc couper la surveillance. C'est l'équivalent côté Mac de RT-2. Correctif : exiger Touch ID (session opérateur ne suffit pas, comme pour les autres actions sensibles), puis journaliser.
+
 Tests attendus :
 - une révélation falsifiée est rejetée ;
 - le SAS fait 8 chiffres ;
@@ -84,17 +87,20 @@ Branche : `fix/stockage`. Après la soutenance.
 
 | Constat | Sévérité | Preuve | Correctif attendu (audit) |
 |---|---|---|---|
-| F2 | Moyenne | KeychainStore.swift:40, :58-63 ; MacStores.swift:53-58 | Voir ci-dessous |
+| F2 | Moyenne | KeychainStore.swift:40, :58-63 ; MacStores.swift:53-58 | Voir ci-dessous. Symptôme observé par Samuel le 14/12 : la Centrale demande l'accès au trousseau dès le lancement. |
 | F5 | Basse | VaultStore.swift ; Bytes.swift:88-92 | Constat : effacement mémoire au mieux (limite documentée). L'audit ne donne pas de correctif. À décider avec Samuel. |
 | F6 | Basse | AppModel.swift:273-276, :374-386, :508-523 | Constat : désarmement local reposant sur un booléen Face ID (appareil jailbreaké). L'audit ne donne pas de correctif. À décider avec Samuel. |
 | C-10 | Basse | project.xcproj ; VaultStore.swift:53 | Constat : pas d'entitlement de protection des données par défaut (cible iOS). Correctif implicite : ajouter cet entitlement. |
 | C-11 | Basse | TelemetrySender.swift:134 | Constat : `ackSecret` en clair dans la file de télémétrie. Correctif implicite : le protéger. |
+| S-4 | Basse | MacStores.swift:48-54 ; DashboardView.swift:188 | Repli de K_id_Mac sur une clé logicielle sans accord de l'opérateur. Il est écrit dans le journal système et affiché dans la ligne « Clé maîtresse » du tableau de bord, mais sans alerte visible. Correctif : bandeau « protection réduite », ou refuser le repli sans accord explicite. À traiter avec F2. |
+| S-5 | Basse | MacStores.swift:178, :197-202, :207, :232 | La clé de signature du journal est logicielle et rangée dans le même service Keychain (`robair.mac.journal`) que l'ancre. Un administrateur du Mac peut réécrire le journal et l'ancre ensemble. Correctif à terme : signer avec une clé Secure Enclave, ou copier l'ancre au relais. |
 
 **F2 (correctif de l'audit).**
 - Ajouter l'entitlement `keychain-access-groups`.
 - Interdire le repli pour les éléments protégés par `.userPresence` ou `.biometry` : renvoyer une erreur au lieu de basculer.
 - Supprimer le drapeau global.
 - Afficher « stockage dégradé ».
+- Confirmé par le test de bout en bout de Samuel (14/12) : la bascule silencieuse de `KeychainStore.swift:59` déclenche une demande d'accès au trousseau au lancement de la Centrale. Une erreur claire est préférable à une bascule.
 - Si un build a déjà basculé : rotation de K_id_Mac (ré-appairage) et de K_enc, environ 1 jour de plus.
 
 L'audit ne détaille pas le correctif de F5, F6, C-10 et C-11. Les lignes « implicite » sont une lecture du constat, pas une consigne de l'audit.
@@ -113,11 +119,15 @@ Branche : `fix/reseau-ble`. Après la soutenance.
 | N-4 | Basse | Telemetry.swift:83-102 |
 | N-5 | Basse | CentraleModel.swift:453-459 |
 | Poll rapide en alerte | (complément de N-1) | Constants.swift (`relayPollInterval`) |
+| S-1 | Basse | BeaconModeView.swift:31 ; BeaconModel.swift |
+| S-2 | Info | relay/robair_relay.py:198 |
 
 - Poll rapide : interroger le relais plus vite pendant une alerte. N-1 le prévoit dans l'audit (§3 a) mais son patch ne l'inclut pas.
 - Piste de l'audit pour C-3 et C-4 : le poll permanent de N-1 prépare le traitement « silence = alerte ».
 - L'audit ne détaille pas de correctif pour C-3, C-4, C-7, C-8, N-3, N-4, N-5. À cadrer avec Samuel avant de coder.
 - Rappel : N-3 = un message du relais est supprimé même si son traitement échoue.
+- **S-1 (test de Samuel, 14/12) :** le mode Balise affiche « Balise active » même quand le Bluetooth est coupé ou refusé. Le texte est écrit en dur et `BeaconModel` n'expose pas l'état du Bluetooth. Pas une faille : le Capteur détecte quand même la rupture (fail-safe). Mais l'écran trompe l'utilisateur. Correctif : publier l'état de `CBPeripheralManager` (allumé, éteint, refusé) et l'afficher.
+- **S-2 (test de Samuel, 14/12) :** un corps de requête de plus de 6 Ko (`MAX_BODY`) reçoit une 400 au lieu d'une 413. Un message décodé de plus de 4 Ko reçoit déjà une 413 (ligne 267). Correctif : distinguer « trop gros » de « JSON invalide » dans `read_json`, avec un test. Aucun impact de sécurité, diagnostic plus clair.
 
 ## 7. Lot 4 : outillage
 
@@ -126,6 +136,13 @@ Branche : à nommer. Après la soutenance.
 | Constat | Sévérité | Action |
 |---|---|---|
 | C-9 | Basse | Scan de secrets, plus une CI GitHub Actions minimale qui lance build et tests (`.github/` est vide de ces contrôles) |
+
+## 7 bis. Évolution proposée (hors correctifs)
+
+**App Intent « Armer RobAir » (idée de Samuel, 14/12).** Un Raccourci pour armer depuis Siri ou l'écran d'accueil.
+- L'intent **arme seulement**, il ne désarme jamais : désarmer passe toujours par Face ID dans l'app (sinon on recrée RT-2).
+- L'armement garde la vérification de la balise : sans balise présente, l'intent échoue avec un message clair.
+- Après les lots 1 à 3, si le temps le permet.
 
 ## 8. Ce qui ne se corrige pas en code
 
@@ -153,4 +170,4 @@ Ordre : Lot 0, puis Lot 1, puis Lot 3, puis Lot 2, puis Lot 4.
 
 ## 10. Constats non placés
 
-Aucun : les 27 constats de l'audit (N-1 à N-5, C-1 à C-15, F1 à F7) sont dans un lot ou dans la section 8. Réserve : C-5 et C-6 n'ont aucune mitigation dans l'audit.
+Aucun : les 27 constats de l'audit (N-1 à N-5, C-1 à C-15, F1 à F7) sont dans un lot ou dans la section 8. Constats relevés par Samuel le 14/12 : S-1 et S-2 au lot 3, S-3 au lot 1, S-4 et S-5 au lot 2 ; la bascule du trousseau est F2 (lot 2). Le compte de tests périmé dans la doc (103 au lieu de 105) est corrigé dans la même PR. Réserve : C-5 et C-6 n'ont aucune mitigation dans l'audit.
