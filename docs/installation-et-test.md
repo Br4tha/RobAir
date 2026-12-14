@@ -8,8 +8,8 @@
 | Matériel | Rôle dans le test | Indispensable ? |
 |---|---|---|
 | Un Mac avec **Xcode 15.3 ou plus récent** et macOS 14 | compile tout, fait tourner la **centrale** | oui |
-| **iPhone A** (iOS 17 ou plus récent) | **Capteur** : le téléphone protégé | oui |
-| **iPhone B** (iOS 17 ou plus récent) | **Balise** : le téléphone qu'on garde sur soi | oui pour tester la rupture BLE |
+| **iPhone A** (iOS 17.6 ou plus récent) | **Capteur** : le téléphone protégé | oui |
+| **iPhone B** (iOS 17.6 ou plus récent) | **Balise** : le téléphone qu'on garde sur soi | oui pour tester la rupture BLE |
 | Un câble USB-C ou Lightning | première installation sur chaque iPhone | oui |
 | Un **identifiant Apple** (compte gratuit) | signature des apps | oui |
 | Le même réseau Wi-Fi pour le Mac et l'iPhone A | canal local chiffré | oui (sauf test du relais) |

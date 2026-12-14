@@ -8,7 +8,7 @@ CODE_SIGN_STYLE = Automatic
 
 // Swift 5 (le code n'est pas encore écrit pour le mode strict de Swift 6).
 SWIFT_VERSION = 5.0
-IPHONEOS_DEPLOYMENT_TARGET = 17.0
+IPHONEOS_DEPLOYMENT_TARGET = 17.6
 MACOSX_DEPLOYMENT_TARGET = 14.0
 
 #include? "Signing.local.xcconfig"

@@ -1,7 +1,7 @@
 # Créer le projet Xcode (une seule fois, puis le versionner)
 
 > Pourquoi un guide et pas un `.xcodeproj` tout fait ? Le fichier projet d'Xcode est un format interne que l'IA n'a pas pu ouvrir ni tester (pas de macOS). Le créer dans Xcode prend environ 10 minutes. Une fois commité, les séances suivantes n'ont plus qu'à faire `git clone` puis `scripts/setup.sh`.
-> Requis : Xcode 15.3 ou plus récent (Swift 5.10), iOS 17 et macOS 14.
+> Requis : Xcode 15.3 ou plus récent (Swift 5.10), iOS 17.6 et macOS 14.
 
 ## 1. Projet et cible iPhone
 
