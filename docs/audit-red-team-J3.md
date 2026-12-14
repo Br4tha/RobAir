@@ -108,3 +108,21 @@ Contrôles vérifiés par relecture :
 2. RT-3 : en alerte, appuyer trois fois sur « Annuler » ; le secours ne doit **pas** apparaître. Trois visages refusés : il doit apparaître.
 3. RT-1 : couper le Mac 10 min pendant une alerte, puis le rallumer. Toutes les positions doivent arriver, avec la mention « différée ».
 4. R-4 : au premier lancement de la centrale, vérifier quel Keychain est utilisé.
+
+### 6.1 Résultats sur appareil (14/12/2026)
+
+Premier passage sur matériel réel, depuis `main` (`4a0a8aa`), avec deux iPhone (Capteur et Balise) et la centrale sur Mac.
+
+| Test | Résultat | Observation |
+|---|---|---|
+| Build Xcode des schémas RobAir (iPhone) et Centrale (Mac) | ✅ OK | Projet ouvert depuis `RobAir/RobAir.xcodeproj` après `scripts/setup.sh`. |
+| Rupture BLE : Capteur armé, Bluetooth coupé sur le téléphone Balise | ✅ OK | L'écran d'alerte rouge apparaît sur le Capteur et exige Face ID. |
+| Remontée de l'alerte au Mac | ✅ OK | La centrale affiche l'alerte et la position GPS. |
+| Verrouillage du téléphone entier | Hors périmètre | Comportement attendu : iOS ne permet à aucune app de verrouiller l'appareil sans MDM. RobAir verrouille **son app** (coffre fermé, Face ID exigé), conformément au J1 §1.2. |
+| 1. RT-2 (« Oublier » grisé si armé, Face ID si désarmé) | Non fait | |
+| 2. RT-3 (« Annuler » ne compte pas comme un échec) | Non fait | |
+| 3. RT-1 (Mac coupé 10 min, positions « différées ») | Non fait | |
+| 4. R-4 (Keychain utilisé par la centrale) | Non fait | |
+| N-1 (audit du 13/12) : alerte reçue via le relais, iPhone hors du Wi-Fi du Mac | Non fait | Nécessite un relais déployé et configuré. |
+
+_À compléter par le testeur : modèles d'iPhone et versions d'iOS, canal utilisé pour l'alerte (Wi-Fi local ou relais), délai observé entre la coupure du Bluetooth et l'écran d'alerte._
