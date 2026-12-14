@@ -266,10 +266,10 @@ Règle d'or (slide 16) : **ne jamais inventer sa propre cryptographie.** Nous n'
 ## 14. Tests
 
 ### Automatisés (exécutés)
-- **`RobAirKit` : 103 tests** (`cd RobAirKit && swift test`). Ils couvrent : handshake (faux Mac, faux iPhone, miroir, altération, clé de faible ordre, renouvellement), enveloppes (rejeu, retard de plus de 30 s, chaque bit modifié, sens croisés, `seq` forgé), décodage strict (champ inconnu, même imbriqué), appairage (jeton faux, réutilisé, expiré, 3 essais, empreinte, QR dont la K_enc n'est pas signée par la bonne clé), télémétrie (forgée, altérée, mauvaise clé, bornes, doublons, horodatage), défis et secours (rejeu, expiration, action échangée, autre Mac, faux Mac), balise (clone, rejeu), rupture (hystérésis, 3 s), machine à états, journal (modifié, supprimé, tronqué, reforgé).
+- **`RobAirKit` : 105 tests** (`cd RobAirKit && swift test`). Ils couvrent : handshake (faux Mac, faux iPhone, miroir, altération, clé de faible ordre, renouvellement), enveloppes (rejeu, retard de plus de 30 s, chaque bit modifié, sens croisés, `seq` forgé), décodage strict (champ inconnu, même imbriqué), appairage (jeton faux, réutilisé, expiré, 3 essais, empreinte, QR dont la K_enc n'est pas signée par la bonne clé), télémétrie (forgée, altérée, mauvaise clé, bornes, doublons, horodatage), défis et secours (rejeu, expiration, action échangée, autre Mac, faux Mac), balise (clone, rejeu), rupture (hystérésis, 3 s), machine à états, journal (modifié, supprimé, tronqué, reforgé).
 - **Relais : 15 tests** (`cd relay && python3 -m unittest`).
 
-> Les 103 tests ont été exécutés sous Linux avec `swift-crypto`, le portage officiel de CryptoKit (même API), dans un dossier temporaire hors du dépôt. **À relancer sur Mac avec CryptoKit avant le J3.**
+> Les 105 tests passent sous Linux avec `swift-crypto`, le portage officiel de CryptoKit (même API, dans un dossier temporaire hors du dépôt), et sur macOS avec CryptoKit (relancés le 10/12/2026 : 105/105).
 
 ### Manuels, sur appareils (plan de la red team au J3)
 

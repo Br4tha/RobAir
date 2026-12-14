@@ -29,7 +29,7 @@
 > La procédure complète (installation sur iPhone, appairage, scénarios de test, dépannage) est dans [installation-et-test.md](installation-et-test.md).
 
 
-- `Product > Test` sur le schéma du package `RobAirKit` : **103 tests verts**.
+- `Product > Test` sur le schéma du package `RobAirKit` : **105 tests verts**.
 - Lancer RobAir sur **deux iPhone** : l'un choisit « Capteur », l'autre « Balise ». Lancer `RobAirCentrale` sur le Mac.
 - Le **simulateur** convient pour l'interface (clés logicielles), mais **pas** pour le BLE, la Secure Enclave ni Face ID.
 - Dans l'app Mac, noter ce qu'affiche « Clé maîtresse » : *Secure Enclave* ou *repli logiciel*. Le reporter dans le J2 §15 (point à vérifier au J3).

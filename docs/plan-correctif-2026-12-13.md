@@ -20,8 +20,8 @@ Les efforts sont des estimations.
 | Lot | Constats | Sévérité max | Effort estimé | Quand |
 |---|---|---|---|---|
 | 0 | N-1, C-12, C-13, C-15 | Haute (N-1) | environ 1 h | Avant la soutenance |
-| 1 | F1, N-2, F3, F4 | Moyenne | 1,5 à 2 j | Après la soutenance |
-| 2 | F2, F5, F6, C-10, C-11 | Moyenne (F2) | environ 1 j | Après la soutenance |
+| 1 | F1, N-2, F3, F4, S-3 | Moyenne | 1,5 à 2 j | Après la soutenance |
+| 2 | F2, F5, F6, C-10, C-11, S-4, S-5 | Moyenne (F2) | environ 1 j | Après la soutenance |
 | 3 | C-3, C-4, C-7, C-8, N-3, N-4, N-5, poll rapide en alerte, S-1, S-2 | Moyenne | environ 1,5 j | Après la soutenance |
 | 4 | C-9 | Basse | environ 0,5 j | Après la soutenance |
 
@@ -56,6 +56,7 @@ Branche : `fix/f1-n2-appairage`. Après la soutenance.
 | N-2 | Moyenne | CentraleModel.swift:285-293, :313-318 ; ChannelServer.swift:217-221 |
 | F3 | Basse | Handshake.swift:171-180 ; CentraleModel.swift:146-155 |
 | F4 | Basse | Challenges.swift:148-153 |
+| S-3 | Moyenne | CentraleModel.swift:236-240 ; DashboardView.swift:210 |
 
 **F1 : engagement + SAS à 8 chiffres.**
 1. L'iPhone envoie d'abord un hash de ses clés publiques, avec séparation de domaine, plus un nonce de 32 octets.
@@ -73,6 +74,8 @@ Piste de l'audit, à garder : le Mac n'enregistre l'appairage qu'après un accus
 
 **F4.** Code de secours d'au moins environ 40 bits, ou limite de tentatives.
 
+**S-3 (relevé par Samuel, 14/12) : « Oublier cet iPhone » sans authentification.** Le bouton de la Centrale retire le capteur de la surveillance (appairage effacé, boîte du relais fermée, alerte levée) sans confirmation ni Touch ID. Quelqu'un qui a accès au Mac déverrouillé peut donc couper la surveillance. C'est l'équivalent côté Mac de RT-2. Correctif : exiger Touch ID (session opérateur ne suffit pas, comme pour les autres actions sensibles), puis journaliser.
+
 Tests attendus :
 - une révélation falsifiée est rejetée ;
 - le SAS fait 8 chiffres ;
@@ -89,6 +92,8 @@ Branche : `fix/stockage`. Après la soutenance.
 | F6 | Basse | AppModel.swift:273-276, :374-386, :508-523 | Constat : désarmement local reposant sur un booléen Face ID (appareil jailbreaké). L'audit ne donne pas de correctif. À décider avec Samuel. |
 | C-10 | Basse | project.xcproj ; VaultStore.swift:53 | Constat : pas d'entitlement de protection des données par défaut (cible iOS). Correctif implicite : ajouter cet entitlement. |
 | C-11 | Basse | TelemetrySender.swift:134 | Constat : `ackSecret` en clair dans la file de télémétrie. Correctif implicite : le protéger. |
+| S-4 | Basse | MacStores.swift:48-54 ; DashboardView.swift:188 | Repli de K_id_Mac sur une clé logicielle sans accord de l'opérateur. Il est écrit dans le journal système et affiché dans la ligne « Clé maîtresse » du tableau de bord, mais sans alerte visible. Correctif : bandeau « protection réduite », ou refuser le repli sans accord explicite. À traiter avec F2. |
+| S-5 | Basse | MacStores.swift:178, :197-202, :207, :232 | La clé de signature du journal est logicielle et rangée dans le même service Keychain (`robair.mac.journal`) que l'ancre. Un administrateur du Mac peut réécrire le journal et l'ancre ensemble. Correctif à terme : signer avec une clé Secure Enclave, ou copier l'ancre au relais. |
 
 **F2 (correctif de l'audit).**
 - Ajouter l'entitlement `keychain-access-groups`.
@@ -165,4 +170,4 @@ Ordre : Lot 0, puis Lot 1, puis Lot 3, puis Lot 2, puis Lot 4.
 
 ## 10. Constats non placés
 
-Aucun : les 27 constats de l'audit (N-1 à N-5, C-1 à C-15, F1 à F7) sont dans un lot ou dans la section 8. Les 2 constats du test de bout en bout de Samuel (14/12, S-1 et S-2) sont au lot 3 ; le troisième qu'il a relevé (bascule du trousseau) est F2, au lot 2. Réserve : C-5 et C-6 n'ont aucune mitigation dans l'audit.
+Aucun : les 27 constats de l'audit (N-1 à N-5, C-1 à C-15, F1 à F7) sont dans un lot ou dans la section 8. Constats relevés par Samuel le 14/12 : S-1 et S-2 au lot 3, S-3 au lot 1, S-4 et S-5 au lot 2 ; la bascule du trousseau est F2 (lot 2). Le compte de tests périmé dans la doc (103 au lieu de 105) est corrigé dans la même PR. Réserve : C-5 et C-6 n'ont aucune mitigation dans l'audit.

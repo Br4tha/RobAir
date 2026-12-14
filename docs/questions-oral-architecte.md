@@ -6,7 +6,7 @@
 
 ## État à connaître par coeur avant d'entrer
 
-- **105 tests RobAirKit** passent sur macOS (vrai CryptoKit) et sous Linux (swift-crypto). Le J2 §14 parle encore de 103 tests et de « à relancer sur Mac » : c'est dépassé.
+- **105 tests RobAirKit** passent sur macOS (vrai CryptoKit) et sous Linux (swift-crypto).
 - **Relais Internet aveugle : gardé** comme extension P2. Repli si le Mac est injoignable : file locale chiffrée, 100 entrées max, 72 h.
 - **Écart 4 tranché** (le J2 §3 le présente encore comme question ouverte) : télémétrie acceptée jusqu'à **72 h dans le passé**, **300 s max dans le futur**. `seq` strictement croissant bloque le rejeu. Un message authentique hors fenêtre est **acquitté mais non affiché**.
 - **Red team J3** : RT-1 file de télémétrie bloquée, RT-2 « Oublier balise/centrale » sans Face ID, RT-3 « Annuler » comptait comme un échec Face ID.
@@ -177,7 +177,7 @@ Vrai : ils sont hors de la signature K_tel. `mac_id` entre toutefois dans l'info
 Pas encore sur appareil. Les 105 tests passent sur macOS et Linux, la Secure Enclave, Face ID, le BLE réel et le GPS en arrière-plan ne sont pas validés sur matériel. Dire clairement : c'est le risque numéro un avant la démo. Expiration des profils à 7 jours : réinstaller la veille.
 
 **F6. « Le J2 dit 103 tests et l'écart 4 ouvert, votre doc est incohérente. »**
-Oui, le J2 est en retard sur les décisions (105 tests, écart 4 tranché, relais gardé). À mettre à jour avant l'oral, ou à annoncer.
+Corrigé le 14/12 : le J2 annonce 105 tests passés sur Mac et sous Linux, l'écart 4 est tranché (72 h) et l'écart relais validé (§3.1).
 
 **F7. « Le relais voit l'IP et l'heure, c'est une fuite. »**
 Vrai, c'est un risque résiduel accepté (J1 §4, ligne I Relais). Le contenu reste chiffré et signé, aucune IP n'est journalisée, la durée de vie est de 72 h. Le relais n'est pas dans le socle.

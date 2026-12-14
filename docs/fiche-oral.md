@@ -70,7 +70,7 @@ Le brouillage provoque une déconnexion, donc une rupture, donc une alerte. Brou
 Le **relais BLE** : un complice retransmet la radio entre la balise et le téléphone. Il faudrait mesurer le temps de vol, ce qu'un iPhone ne permet pas. Autre limite : en arrière-plan, iOS suspend nos minuteries, donc la détection repose sur la déconnexion. → J2 §15
 
 **Q : « Ne pas inventer sa crypto », mais votre protocole est fait maison ?**
-Les primitives sont toutes standard (CryptoKit). L'assemblage reprend des schémas publiés : le handshake de TLS 1.3 / SIGMA, et HPKE (RFC 9180). Nous couvrons le risque par 103 tests, dont des tests d'attaque. L'un d'eux a d'ailleurs **trouvé un vrai défaut** (clé X25519 de faible ordre), que nous avons corrigé.
+Les primitives sont toutes standard (CryptoKit). L'assemblage reprend des schémas publiés : le handshake de TLS 1.3 / SIGMA, et HPKE (RFC 9180). Nous couvrons le risque par 105 tests, dont des tests d'attaque. L'un d'eux a d'ailleurs **trouvé un vrai défaut** (clé X25519 de faible ordre), que nous avons corrigé.
 
 **Q : Pourquoi P-256 pour les signatures mais X25519 pour l'échange ?**
 La Secure Enclave ne gère que P-256 pour les clés d'identité. X25519 sert aux clés **éphémères**, qui vivent en mémoire et n'ont pas besoin de la Secure Enclave. C'est le choix du J1.
