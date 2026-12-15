@@ -1,158 +1,166 @@
 # Guide d'utilisation de RobAir
 
-> Version du 15/12/2026, captures prises sur iPhone et sur la Centrale macOS.
+RobAir protège votre iPhone contre le vol.
+Si quelqu'un part avec votre téléphone, l'app se bloque et envoie sa position à votre Mac.
 
-Si le téléphone s'éloigne de son propriétaire, RobAir verrouille son coffre, exige Face ID et envoie sa position à un Mac. Trois appareils travaillent ensemble.
+## Ce qu'il vous faut
 
-| Appareil | Rôle |
-|---|---|
-| **iPhone A · Capteur** | Le téléphone à protéger. Il surveille la Balise, garde le coffre chiffré et envoie l'alerte. |
-| **iPhone B · Balise** | Le téléphone que le propriétaire garde sur lui, app ouverte. Il prouve sa présence toutes les 10 s. |
-| **Mac · Centrale** | Reçoit les alertes et les positions, tient un journal signé, autorise les actions sensibles par Touch ID. |
+- **Un iPhone à protéger.** Dans l'app, il s'appelle le **Capteur**.
+- **Un deuxième iPhone que vous gardez sur vous.** Il s'appelle la **Balise**.
+- **Un Mac.** Il s'appelle la **Centrale**. Il reçoit les alertes.
 
-- **Bluetooth** (Balise ↔ Capteur) : le téléphone est-il encore près de moi ?
-- **Wi-Fi local** (Capteur ↔ Mac) : l'alerte et les positions, chiffrées de bout en bout.
+Le Capteur et le Mac doivent être sur le même Wi-Fi.
 
-**Ce que RobAir ne fait pas :** il ne peut pas verrouiller tout l'iPhone, car iOS ne le permet à aucune app sans gestion d'entreprise (MDM). RobAir verrouille son propre coffre et donne l'alerte.
+> RobAir ne bloque pas tout l'iPhone. Il bloque seulement son coffre secret et donne l'alerte.
 
 ## Sommaire
 
-1. [Installation et premier lancement](#1-installation-et-premier-lancement)
-2. [Appairage](#2-appairage)
-3. [Armer et désarmer](#3-armer-et-désarmer)
-4. [En cas d'alerte](#4-en-cas-dalerte)
-5. [La Centrale sur le Mac](#5-la-centrale-sur-le-mac)
-6. [La démo en 6 étapes](#6-la-démo-en-6-étapes)
-7. [Dépannage](#7-dépannage)
+1. [Installer l'app](#1-installer-lapp)
+2. [Relier les appareils](#2-relier-les-appareils)
+3. [Activer la protection](#3-activer-la-protection)
+4. [Si le téléphone est volé](#4-si-le-téléphone-est-volé)
+5. [Le Mac](#5-le-mac)
+6. [Faire la démo](#6-faire-la-démo)
+7. [En cas de problème](#7-en-cas-de-problème)
 
-## 1. Installation et premier lancement
+## 1. Installer l'app
 
-Il faut un Mac avec Xcode et macOS 14, deux iPhone sous iOS 17.6 ou plus, et le Mac et le Capteur sur le même Wi-Fi. Comptez 15 minutes la première fois.
+1. Sur le Mac, ouvrez le Terminal dans le dossier du projet.
+2. Tapez `sh scripts/setup.sh`. Répondez aux deux questions.
+3. Ouvrez `RobAir/RobAir.xcodeproj` dans Xcode.
+4. Choisissez **Centrale** et **My Mac**. Appuyez sur ⌘R. L'app du Mac s'ouvre.
+5. Branchez le premier iPhone. Choisissez **RobAir** et cet iPhone. Appuyez sur ⌘R.
+6. Faites pareil avec le deuxième iPhone.
 
-1. Dans le dossier du projet, lancer `sh scripts/setup.sh`. Il demande le Team ID (10 caractères, dans Xcode › Settings › Accounts) et un préfixe comme `fr.m2.prenom`, puis lance les 105 tests.
-2. Dans Xcode, **Open Existing Project** puis `RobAir/RobAir.xcodeproj`.
-3. Schéma **Centrale**, destination **My Mac**, ⌘R.
-4. Brancher chaque iPhone : schéma **RobAir**, destination l'iPhone, ⌘R.
-5. Sur l'iPhone, au premier lancement : activer *Réglages › Confidentialité et sécurité › Mode développeur*, puis faire confiance au développeur dans *Réglages › Général › VPN et gestion de l'appareil*.
-6. L'app demande « Quel rôle joue cet iPhone ? » : **Capteur** sur le téléphone à protéger, **Balise** sur celui que l'on garde sur soi.
-7. Accepter le Bluetooth, la localisation « Lors de l'utilisation », Face ID et le réseau local quand iOS les demande.
+La première fois, l'iPhone peut refuser d'ouvrir l'app. Dans ce cas :
 
-> **Compte Apple gratuit :** l'app expire au bout de 7 jours. La réinstaller la veille d'une démo.
+- allez dans *Réglages › Confidentialité et sécurité* et activez le **Mode développeur** ;
+- puis allez dans *Réglages › Général › VPN et gestion de l'appareil* et faites confiance au développeur.
 
-<img src="img/iphone-role.webp" alt="Choix du rôle au premier lancement : Capteur ou Balise" width="260">
+Quand l'app s'ouvre, elle vous demande quel rôle a cet iPhone :
 
-## 2. Appairage
+- touchez **Capteur** sur le téléphone à protéger ;
+- touchez **Balise** sur le téléphone que vous gardez sur vous.
 
-Deux appairages, une seule fois chacun, toujours par QR code : le QR se lit à quelques centimètres, personne ne peut l'intercepter à distance. D'abord le Capteur avec le Mac, puis le Capteur avec la Balise.
+Acceptez toutes les autorisations demandées (Bluetooth, position, Face ID, réseau local).
 
-### Déverrouiller la Centrale (Mac)
+<img src="img/iphone-role.webp" alt="L'app demande : Capteur ou Balise ?" width="260">
 
-Au lancement, la carte « Centrale » indique **Verrouillée · Refuse l'iPhone**. Cliquer **Déverrouiller (Touch ID)** : elle passe à **Ouverte · Accepte l'iPhone** pour 30 minutes. Sinon, « Appairer un iPhone » affiche : « Déverrouillez d'abord la centrale (Touch ID) : une clé de chiffrement est nécessaire. »
+> L'app marche 7 jours. Après, il faut la réinstaller depuis Xcode.
 
-<img src="img/mac-tableau-de-bord.png" alt="Tableau de bord de la Centrale, déverrouillée" width="640">
+## 2. Relier les appareils
 
-### Capteur ↔ Mac
+On relie les appareils une seule fois, avec des QR codes.
 
-1. Sur le Mac, cliquer **Appairer un iPhone**. Un QR apparaît, valable 5 minutes et une seule fois.
-2. Sur le Capteur, l'écran « Appairer avec la centrale » est affiché. Toucher **Scanner le QR code du Mac** et viser l'écran du Mac.
-3. Les deux écrans affichent un code à 6 chiffres. Les comparer.
-4. S'ils sont identiques, cliquer sur le Mac **Identiques : confirmer (Touch ID)**.
+### Étape 1 : ouvrir le Mac
 
-> **Si les codes diffèrent :** ne pas confirmer. Quelqu'un s'est peut-être glissé entre les deux appareils. Annuler et recommencer.
+Sur le Mac, cliquez sur **Déverrouiller (Touch ID)** et posez votre doigt.
+Le Mac affiche alors **Ouverte**. Il accepte l'iPhone pendant 30 minutes.
 
-<img src="img/mac-qr-appairage.png" alt="Le QR d'appairage affiché par le Mac" width="640">
+<img src="img/mac-tableau-de-bord.png" alt="Le Mac est ouvert" width="640">
 
-<img src="img/iphone-appairer-centrale.webp" alt="Sur le Capteur : Appairer avec la centrale" width="260">
+> Si vous oubliez cette étape, le Mac affiche une erreur quand vous voulez relier l'iPhone.
 
-### Capteur ↔ Balise
+### Étape 2 : relier le Capteur au Mac
 
-1. Sur la Balise, l'écran indique **En attente du capteur**. Dans la carte « Lier au Capteur », toucher **Afficher le QR code**.
-2. Sur le Capteur, toucher **Scanner le QR code de la balise** et viser l'écran de la Balise.
-3. La Balise passe à **Capteur relié** et met à jour « Dernier contact » à chaque défi, toutes les 10 secondes.
+1. Sur le Mac, cliquez sur **Appairer un iPhone**. Un QR code s'affiche.
+2. Sur le Capteur, touchez **Scanner le QR code du Mac**.
+3. Visez le QR code du Mac avec l'iPhone.
+4. Un code à 6 chiffres s'affiche sur les deux écrans.
+5. Si les deux codes sont pareils, cliquez sur **Identiques : confirmer (Touch ID)** sur le Mac.
 
-> **Ce QR contient la clé secrète de la Balise.** Il s'efface au bout de 60 secondes. Ne le montrer qu'au Capteur, ne jamais le photographier ni le publier. **Générer une nouvelle clé** remplace la clé : le Capteur devra rescanner le QR.
+> Si les codes ne sont pas pareils, ne confirmez pas. Recommencez.
 
-<img src="img/iphone-balise.webp" alt="L'écran de la Balise avant l'appairage" width="260">
+<img src="img/mac-qr-appairage.png" alt="Le QR code affiché par le Mac" width="640">
 
-## 3. Armer et désarmer
+<img src="img/iphone-appairer-centrale.webp" alt="Le Capteur prêt à scanner le QR code du Mac" width="260">
 
-On arme en partant, on désarme avec Face ID en revenant. Tout se passe sur le Capteur, la Balise dans la poche.
+### Étape 3 : relier le Capteur à la Balise
 
-1. **Se relier au Mac.** Si besoin, toucher **Se connecter à la centrale** (Face ID). La Centrale doit être ouverte.
-2. **Armer.** Balise à proximité, toucher **Armer la surveillance**. Le bouton reste grisé tant que la Balise n'est pas présente. Le Mac affiche **ARMÉ · balise présente**.
-3. **Le coffre.** Des notes secrètes chiffrées : **Ouvrir avec Face ID** pour les lire, **Fermer le coffre** après. Il se referme tout seul en cas d'alerte.
-4. **Désarmer.** **Désarmer avec Face ID**. Seul le propriétaire peut le faire.
-5. **Tester sans alerte.** **Envoyer un essai à la centrale** envoie une position de test au Mac.
+1. Sur la Balise, touchez **Afficher le QR code**.
+2. Sur le Capteur, touchez **Scanner le QR code de la balise**.
+3. Visez le QR code de la Balise avec le Capteur.
+4. La Balise affiche **Capteur relié**. C'est bon.
 
-Tant que la surveillance est armée, « Oublier la balise » et « Oublier cette centrale » sont grisés. Désarmés, ils exigent Face ID.
+> Ne montrez ce QR code qu'au Capteur. Ne le prenez jamais en photo : il contient une clé secrète.
 
-## 4. En cas d'alerte
+<img src="img/iphone-balise.webp" alt="L'écran de la Balise" width="260">
 
-L'alerte part dès que le Capteur perd la Balise : Bluetooth coupé, signal trop faible, ou Balise qui ne répond plus au défi. Elle arrive en moins de 15 secondes.
+## 3. Activer la protection
 
-| Où | Ce qui se passe |
+Tout se fait sur le Capteur. Gardez la Balise dans votre poche, avec l'app ouverte.
+
+- **Pour protéger le téléphone :** touchez **Armer la surveillance**.
+  Le bouton ne marche que si la Balise est tout près.
+- **Pour arrêter la protection :** touchez **Désarmer avec Face ID**.
+- **Pour lire vos notes secrètes :** touchez **Ouvrir avec Face ID**. Touchez **Fermer le coffre** après.
+- **Pour faire un essai :** touchez **Envoyer un essai à la centrale**. Le Mac reçoit une position de test.
+
+Quand la protection est activée, personne ne peut la couper sans votre visage.
+
+## 4. Si le téléphone est volé
+
+Le Capteur s'éloigne de la Balise. Moins de 15 secondes plus tard :
+
+- **sur le Capteur**, un écran rouge s'affiche, le coffre se ferme et l'app demande Face ID ;
+- **sur le Mac**, une alerte s'affiche, le Mac fait un bip et la position du téléphone apparaît sur la carte.
+
+### Comment arrêter l'alerte
+
+- **Le plus simple :** sur le Capteur, touchez **Lever l'alerte avec Face ID**.
+- **Depuis le Mac :** cliquez sur **Fin d'alerte (téléphone retrouvé)**. Puis, sur le Capteur, touchez **Confirmer avec Face ID**.
+- **Si Face ID ne marche pas 3 fois :** le Capteur affiche un code et un QR code. Sur le Mac, cliquez sur **Lire une demande de secours**, vérifiez le code, puis cliquez sur **Autoriser (Touch ID)**.
+
+Ensuite, rallumez le Bluetooth de la Balise et réactivez la protection.
+
+## 5. Le Mac
+
+En haut de la fenêtre, le Mac affiche l'état du téléphone :
+
+| Ce que vous voyez | Ce que ça veut dire |
 |---|---|
-| Capteur | Écran d'alerte rouge, coffre fermé (« Le coffre est fermé. La centrale a été prévenue. »), Face ID exigé. La position part tout de suite, puis toutes les 15 secondes. |
-| Mac | L'état passe à **ALERTE · VOL PROBABLE**, le Mac bipe, la position apparaît sur la carte « Où est l'iPhone ? » et une entrée s'ajoute au journal. |
+| AUCUN IPHONE APPAIRÉ | Aucun iPhone n'est relié. Commencez par le relier. |
+| DÉSARMÉ | L'iPhone est relié, mais la protection est arrêtée. |
+| ARMÉ · balise présente | La protection marche. Tout va bien. |
+| NON VÉRIFIÉ | Le Mac n'a pas de nouvelles de l'iPhone depuis 30 secondes. |
+| ALERTE · VOL PROBABLE | Le téléphone s'est éloigné de la Balise. |
 
-**Trois façons de lever l'alerte :**
+Dans la fenêtre, vous trouvez aussi :
 
-1. **Le propriétaire, sur le Capteur :** **Lever l'alerte avec Face ID**. C'est le cas normal.
-2. **Depuis le Mac, téléphone retrouvé :** **Fin d'alerte (téléphone retrouvé)**. Le Capteur affiche « La centrale demande » et le propriétaire valide avec **Confirmer avec Face ID**.
-3. **Déverrouillage de secours**, si Face ID échoue vraiment trois fois (« Annuler » ne compte pas) : le Capteur affiche un code et un QR. Sur le Mac, **Lire une demande de secours**, comparer le code, puis **Autoriser (Touch ID)**. Si la réponse n'arrive pas par le Wi-Fi, le Capteur la scanne avec **Scanner la réponse du Mac**.
+- **Où est l'iPhone ?** : la carte. Elle montre la position seulement pendant une alerte.
+- **Événements récents** : tout ce qui s'est passé. Cliquez sur **Vérifier le journal** pour voir si quelqu'un l'a modifié.
+- **Verrouiller** : ferme le Mac aux connexions de l'iPhone.
+- **Réinitialiser la centrale** : efface tout. À faire à la fin, sur un Mac prêté.
 
-Le secours ne débloque que RobAir : le coffre demande toujours Face ID. Après l'alerte, rallumer le Bluetooth de la Balise, attendre qu'elle soit présente, puis réarmer.
+## 6. Faire la démo
 
-## 5. La Centrale sur le Mac
+1. Sur le Mac, cliquez sur **Déverrouiller (Touch ID)**.
+2. Sur le Capteur, touchez **Armer la surveillance**.
+3. Sur la Balise, **coupez le Bluetooth**.
+4. Montrez l'écran rouge sur le Capteur.
+5. Montrez l'alerte et la position sur le Mac.
+6. Sur le Capteur, touchez **Lever l'alerte avec Face ID**.
+7. Rallumez le Bluetooth de la Balise.
 
-| État affiché | Ce qu'il veut dire |
+Phrase à dire pendant l'étape 4 :
+« La Balise ne répond plus. Le Capteur ferme son coffre et envoie sa position au Mac, chiffrée et signée. »
+
+## 7. En cas de problème
+
+| Problème | Que faire |
 |---|---|
-| AUCUN IPHONE APPAIRÉ | Commencer par « Appairer un iPhone ». |
-| NON VÉRIFIÉ | Aucun état signé reçu du Capteur depuis 30 secondes, ou armé sans Balise confirmée. Passer d'armé à cet état fait biper le Mac. |
-| DÉSARMÉ | Capteur relié, surveillance coupée. |
-| ARMÉ · balise présente | Surveillance active. |
-| ALERTE · VOL PROBABLE | Le Capteur a perdu la Balise. |
+| Le Mac dit « Déverrouillez d'abord la centrale » | Cliquez sur **Déverrouiller (Touch ID)**, puis recommencez. |
+| Le Mac demande un mot de passe au lancement | Tapez le mot de passe de la session du Mac, puis cliquez sur **Autoriser**. |
+| **Armer la surveillance** est grisé | Rapprochez la Balise. Vérifiez que son Bluetooth est allumé et que l'app est ouverte. |
+| Le Capteur ne trouve pas le Mac | Mettez le Capteur et le Mac sur le même Wi-Fi. |
+| « L'appairage n'a pas marché » | Le QR code a expiré. Cliquez de nouveau sur **Appairer un iPhone** sur le Mac. |
+| L'appairage ne marche pas dans le simulateur | C'est normal. Utilisez de vrais iPhone. |
+| L'app ne s'ouvre plus | Elle a plus de 7 jours. Réinstallez-la depuis Xcode. |
 
-| Élément | À quoi il sert |
-|---|---|
-| Déverrouiller (Touch ID) / Verrouiller | Ouvre la Centrale aux connexions du Capteur pendant 30 minutes, ou la referme. |
-| Où est l'iPhone ? | La carte. Les positions n'apparaissent qu'en alerte ; une position ancienne est marquée « différée » avec sa date réelle. |
-| Événements récents · Vérifier le journal | Le journal d'audit signé. La vérification répond « Intact », « Tronqué » ou « Rupture à l'entrée n ». |
-| Fin d'alerte · Désarmer la surveillance | Demandes à distance ; le propriétaire confirme par Face ID sur le Capteur. |
-| Acquitter l'alerte sans preuve… | En alerte seulement : retire l'alerte côté Mac sans preuve de l'iPhone. C'est noté au journal. |
-| Réglages du relais… · Interroger le relais maintenant | Extension : un relais Internet qui ne voit que du chiffré. Le Mac l'interroge seul toutes les 30 secondes. |
-| Oublier cet iPhone · Réinitialiser la centrale | Efface l'appairage, ou tout (clés, appairage, relais, journal). La réinitialisation sert en fin de séance sur un Mac prêté. |
+<img src="img/mac-erreur-verrouillee.png" alt="L'erreur quand le Mac n'est pas ouvert" width="640">
 
-## 6. La démo en 6 étapes
+### À la fin, sur un Mac prêté
 
-Le scénario testé sur deux vrais iPhone le 14/12. Couper le Bluetooth de la Balise déclenche l'alerte de façon fiable.
-
-1. **Ouvrir la Centrale :** sur le Mac, Déverrouiller (Touch ID).
-2. **Armer :** montrer la Balise présente sur le Capteur, puis Armer la surveillance.
-3. **Couper le Bluetooth de la Balise :** écran rouge sur le Capteur en moins de 15 s, Face ID exigé.
-4. **Montrer le Mac :** ALERTE · VOL PROBABLE, la position sur la carte, l'entrée au journal.
-5. **Lever l'alerte :** Lever l'alerte avec Face ID sur le Capteur.
-6. **Revenir à l'état normal :** rallumer le Bluetooth de la Balise, réarmer, puis Vérifier le journal sur le Mac.
-
-> **À dire pendant l'étape 3 :** « La Balise ne répond plus au défi HMAC. Le Capteur ferme son coffre, signe sa position avec une clé de la Secure Enclave, la chiffre pour le Mac et l'envoie sur le Wi-Fi. »
-
-## 7. Dépannage
-
-| Ce que l'on voit | Cause | Solution |
-|---|---|---|
-| « Déverrouillez d'abord la centrale (Touch ID) » | Centrale verrouillée : sa clé de chiffrement n'est pas accessible. | Déverrouiller (Touch ID), puis recommencer. |
-| Le Mac demande le mot de passe du trousseau « session » pour « robair.mac.journal » | Repli vers l'ancien trousseau macOS, connu et prévu dans le plan correctif (F2). | Saisir le mot de passe de session du Mac, puis Autoriser. |
-| Dans le simulateur : « L'appairage n'a pas marché », Erreur Keychain (-34018) | Le simulateur n'a pas les droits sur le trousseau protégé ni la Secure Enclave. | Appairer avec de vrais iPhone. |
-| « Armer la surveillance » reste grisé | Balise absente. | Rapprocher la Balise, vérifier son Bluetooth et que son app est ouverte. |
-| Le Capteur ne trouve pas le Mac | Pas le même Wi-Fi, ou réseau qui bloque la découverte locale. | Même réseau ; autoriser « Réseau local » pour RobAir dans les Réglages. |
-| « L'appairage n'a pas marché » sur un vrai iPhone | QR expiré (5 minutes) ou 3 essais ratés. | Relancer « Appairer un iPhone » sur le Mac. |
-| « Balise active » alors que son Bluetooth est coupé | L'écran de la Balise ne lit pas encore l'état du Bluetooth (S-1). | Se fier à « Capteur relié » et à « Dernier contact ». |
-| L'app ne s'ouvre plus | Compte Apple gratuit : expiration à 7 jours. | Réinstaller depuis Xcode. |
-
-<img src="img/mac-erreur-verrouillee.png" alt="Erreur : Déverrouillez d'abord la centrale" width="640">
-
-**Fin de séance sur un Mac prêté :**
-
-1. Dans la Centrale, **Réinitialiser la centrale**, puis confirmer « Effacer clés, appairage, relais et journal ».
-2. Dans le Terminal, `sh scripts/cleanup.sh`.
-3. Se déconnecter de son compte Apple dans Xcode › Settings › Accounts.
+1. Dans l'app du Mac, cliquez sur **Réinitialiser la centrale** et confirmez.
+2. Dans le Terminal, tapez `sh scripts/cleanup.sh`.
+3. Dans Xcode, déconnectez votre compte Apple (*Settings › Accounts*).
