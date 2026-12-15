@@ -1,7 +1,7 @@
 # Installer et lancer RobAir pour tester (sur un Mac)
 
 > Ce guide va de « Mac prêté vierge » à « alerte reçue sur la centrale ». Compter environ **45 min la première fois**, puis environ **10 min par séance**.
-> Le premier projet Xcode se crée une seule fois : voir [xcode-setup.md](xcode-setup.md). Ce guide y renvoie à l'étape 3.
+> Version courte et illustrée pour l'utilisateur : [guide/README.md](guide/README.md).
 
 ## 0. Ce qu'il faut avoir
 
@@ -42,14 +42,13 @@ cd ../relay && python3 -m unittest  # 15 tests du relais (seulement si l'extensi
 
 ## 3. Ouvrir le projet Xcode
 
-- **Le dépôt contient déjà `RobAir.xcodeproj` :** double-cliquer dessus.
-- **Il ne le contient pas encore :** suivre une fois [xcode-setup.md](xcode-setup.md), puis commiter le projet comme indiqué dans ce guide.
+Le projet est dans le dépôt : dans Xcode, *Open Existing Project*, puis `RobAir/RobAir.xcodeproj`.
 
-Dans Xcode, il y a deux **schémas** (menu en haut à gauche) : `RobAir` pour l'iPhone et `RobAirCentrale` pour le Mac.
+Dans Xcode, il y a deux **schémas** (menu en haut à gauche) : `RobAir` pour l'iPhone et `Centrale` pour le Mac.
 
 ## 4. Lancer la centrale sur le Mac
 
-1. Choisir le schéma **RobAirCentrale** et la destination **My Mac**, puis faire **⌘R**.
+1. Choisir le schéma **Centrale** et la destination **My Mac**, puis faire **⌘R**.
 2. Au premier lancement, macOS demande d'**autoriser les connexions réseau entrantes** : accepter. Il demandera aussi l'accès à la **caméra**, mais seulement au premier scan d'une demande de secours.
 3. Dans le panneau de gauche, sous « Centrale » :
    - « Clé maîtresse » affiche **Secure Enclave** ou **repli logiciel**. **Noter la valeur** dans le J2 §15.
@@ -117,7 +116,7 @@ Dans Xcode, la **console** affiche les logs en bas de l'écran pendant un lancem
 
 | Symptôme | Cause probable | Solution |
 |---|---|---|
-| « Signing for RobAir requires a development team » | `setup.sh` n'a pas été lancé, ou le xcconfig n'est pas branché | relancer `sh scripts/setup.sh` ; vérifier l'étape 3 de [xcode-setup.md](xcode-setup.md) |
+| « Signing for RobAir requires a development team » | `setup.sh` n'a pas été lancé, ou le xcconfig n'est pas branché | relancer `sh scripts/setup.sh` ; vérifier que `Config/Signing.local.xcconfig` existe |
 | « Failed to register bundle identifier » | le préfixe est déjà pris par un autre compte | changer de préfixe dans `setup.sh` |
 | « No such module 'RobAirKit' » | le package local n'est pas ajouté à la cible | faire *General > Frameworks*, **+**, puis ajouter `RobAirKit` |
 | L'app ne s'ouvre pas sur l'iPhone | le développeur n'est pas approuvé, ou le mode développeur est désactivé | voir l'étape 5, points 2 et 4 |

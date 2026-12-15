@@ -18,14 +18,15 @@ En cas de fausse alerte et d'échec répété de Face ID, le Mac peut lever le v
 
 ## Documents
 
-| Jalon (échéance proposée) | Document | État |
+| Jalon | Document | État |
 |---|---|---|
-| J1 · Cadrage (lun. 23/11) | [docs/J1-cadrage.md](docs/J1-cadrage.md) : problématique, périmètre, protocoles, STRIDE, MASVS, rôles, calendrier | ✅ à valider (écart « relais ») |
-| J2 · Architecture (lun. 30/11) | [docs/J2-architecture.md](docs/J2-architecture.md) : protocoles formalisés, choix crypto, **écarts au J1 à valider**, tests | ✅ rédigé |
-| J3 · MVP (lun. 07/12) | Code ci-dessous ; [docs/fonctionnement-technique.md](docs/fonctionnement-technique.md) : fonctionnement technique | 🟠 105 tests verts (Linux et macOS) ; app iPhone compilée (PR #8), cible Mac à ajouter, tests sur appareil à faire |
-| J3 · Audit red team | [docs/audit-red-team-J3.md](docs/audit-red-team-J3.md) : 3 failles (RT-1 file de télémétrie bloquée, RT-2 désarmement sans Face ID, RT-3 « Annuler » compté comme échec), risques résiduels, tests sur appareil | ✅ failles corrigées (PR #9) |
-| J4 · Audit croisé (jeu. 10/12) | — | à venir |
-| J5 · Soutenance (mar. 15/12) | [docs/fiche-oral.md](docs/fiche-oral.md) : questions, réponses, scénario de démo | amorcé |
+| J1 · Cadrage (23/11) | [docs/J1-cadrage.md](docs/J1-cadrage.md) : problématique, périmètre, protocoles, STRIDE, MASVS, rôles, calendrier | ✅ écart « relais » validé (J2 §3.1) |
+| J2 · Architecture (30/11) | [docs/J2-architecture.md](docs/J2-architecture.md) : protocoles formalisés, choix crypto, 15 écarts au J1, tests | ✅ |
+| J3 · MVP (07/12) | Code ci-dessous ; [docs/fonctionnement-technique.md](docs/fonctionnement-technique.md) : connexions, protocoles, clés | ✅ 105 tests verts (Linux et macOS) ; apps iPhone et Mac compilées ; alerte testée sur deux iPhone le 14/12 |
+| J3 · Audit red team | [docs/audit-red-team-J3.md](docs/audit-red-team-J3.md) : 3 failles corrigées (RT-1 à RT-3), 5 risques résiduels, 13 attaques bloquées, tests sur appareil (§6.1) | ✅ |
+| Audit v2 et plan correctif (13/12) | [docs/audit-securite-2026-12-13.md](docs/audit-securite-2026-12-13.md) : 27 constats ; [docs/plan-correctif-2026-12-13.md](docs/plan-correctif-2026-12-13.md) : correctifs en lots 0 à 4 | ✅ lot 0 fusionné (N-1 corrigée) ; lots 1 à 4 après la soutenance |
+| J4 · Audit croisé (10/12) | — | à renseigner |
+| J5 · Soutenance (15/12) | [docs/guide/](docs/guide/README.md) : guide d'utilisation illustré ; [docs/fiche-oral.md](docs/fiche-oral.md) et [docs/questions-oral-architecte.md](docs/questions-oral-architecte.md) : questions, réponses, scénario de démo | ✅ |
 | Transverse | [JOURNAL_IA.md](JOURNAL_IA.md) : journal des prompts commenté | en continu |
 
 `docs/analyse-projet-2026-11-20.pdf` décrit l'**ancienne** architecture, celle où le Mac servait de balise : il est conservé pour l'historique.
@@ -37,20 +38,23 @@ En cas de fausse alerte et d'échec répété de Face ID, le Mac peut lever le v
 | [RobAirKit/](RobAirKit) | Package Swift partagé : **toute la crypto et toute la logique de sécurité**, sans interface | `cd RobAirKit && swift test` (105) |
 | [iOSApp/](iOSApp) | App iPhone, deux modes : **Capteur** (surveillance, coffre, alerte, télémétrie) et **Balise** | sur appareil (J2 §14) |
 | [MacApp/](MacApp) | App macOS : centrale (tableau de bord, carte, journal, défis, secours, relais) | sur appareil |
+| [Shared/](Shared) | Thème graphique commun aux deux apps | — |
+| [RobAir/](RobAir) | Projet Xcode (cibles `RobAir` pour l'iPhone, `Centrale` pour le Mac) et icônes | — |
 | [relay/](relay) | Relais aveugle (extension P2), Python bibliothèque standard, déploiement durci | `cd relay && python3 -m unittest` (15) |
 | [Config/](Config), [scripts/](scripts) | Réglages Xcode communs ; `setup.sh` / `cleanup.sh` pour les Mac prêtés | — |
+| [docs/](docs) | Jalons, audits, plan correctif, guide d'utilisation, fiches d'oral | — |
 
 **Aucune dépendance tierce** côté iPhone et Mac : uniquement les frameworks Apple (CryptoKit, Security, LocalAuthentication, CoreBluetooth, CoreLocation, Network, AVFoundation, CoreImage, MapKit).
 
 ## Utiliser l'application
 
-Guide d'utilisation illustré (installation, appairage, alerte, Centrale, démo, dépannage) : **[docs/guide/](docs/guide/README.md)**.
+Guide d'utilisation illustré, en phrases simples (installation, appairage, protection, alerte, Mac, démo, dépannage) : **[docs/guide/](docs/guide/README.md)**.
 
 ## Démarrer une séance sur un Mac prêté
 
 1. `git clone` puis `sh scripts/setup.sh`. Le script demande le Team ID du compte gratuit et lance les tests du module.
-2. Créer le projet Xcode une seule fois, puis le versionner : voir [docs/xcode-setup.md](docs/xcode-setup.md).
-   Installer sur le Mac et les iPhone, appairer et dérouler les scénarios de test : **[docs/installation-et-test.md](docs/installation-et-test.md)**.
+2. Ouvrir `RobAir/RobAir.xcodeproj` dans Xcode : schéma `Centrale` pour le Mac, `RobAir` pour les iPhone.
+   Installation détaillée et scénarios de test : **[docs/installation-et-test.md](docs/installation-et-test.md)**.
 3. En fin de séance : bouton « Réinitialiser la centrale » dans l'app Mac, `sh scripts/cleanup.sh`, puis `git push`.
 
 L'app installée avec un compte gratuit **expire après 7 jours** : il faut la réinstaller **la veille** de chaque démo (J1 §7).

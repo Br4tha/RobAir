@@ -79,16 +79,18 @@ La Secure Enclave ne gère que P-256 pour les clés d'identité. X25519 sert aux
 Après 3 échecs Face ID, l'iPhone génère un défi. Le Mac le signe après Touch ID de l'opérateur, qui vérifie d'abord un code à 6 chiffres. La réponse revient par le réseau ou par QR code. Cela lève l'alerte **de RobAir** seulement, et le coffre exige toujours Face ID. → `Challenges.swift`
 
 **Q : Et l'IA dans tout ça ?**
-L'IA propose, l'équipe décide. Chaque prompt figure dans `JOURNAL_IA.md`, avec ce que nous avons gardé ou corrigé. Le J2 §3 liste 14 écarts au J1 relevés en formalisant, à valider par l'équipe.
+L'IA propose, l'équipe décide. Chaque prompt figure dans `JOURNAL_IA.md`, avec ce que nous avons gardé ou corrigé. Le J2 §3 liste 15 écarts au J1 relevés en formalisant, tranchés par l'équipe.
 
 ## Démo (J5) : scénario minuté
 
-1. *(la veille)* Réinstaller les deux apps depuis Xcode (expiration à 7 jours), lancer le relais.
-2. Mac : déverrouiller la centrale (Touch ID). Montrer « Clé maîtresse : Secure Enclave ».
-3. Montrer l'appairage déjà fait. Sinon, QR code + comparaison de l'empreinte.
-4. iPhone capteur : balise « Présente », armer, ouvrir le coffre (Face ID).
-5. **S'éloigner avec le capteur** : alerte, coffre fermé, bip sur le Mac, position sur la carte.
-6. Couper le Wi-Fi du capteur : la position suivante arrive **via le relais**.
-7. Lever l'alerte par Face ID. Ou montrer 3 échecs, puis le secours avec le code à 6 chiffres.
-8. Sur le Mac : « Fin d'alerte », confirmée par Face ID sur l'iPhone. Puis « Vérifier l'intégrité » du journal.
-9. Attaque en direct : balise clonée (nRF Connect), qui provoque une alerte.
+Scénario testé sur deux vrais iPhone le 14/12 (rapport J3 §6.1). Guide pas à pas : [guide/README.md](guide/README.md).
+
+1. *(la veille)* Réinstaller les deux apps depuis Xcode (expiration à 7 jours).
+2. Mac : déverrouiller la centrale (Touch ID). Elle passe à « Ouverte · Accepte l'iPhone ».
+3. Montrer l'appairage déjà fait. Sinon, QR code + comparaison du code à 6 chiffres.
+4. Capteur : balise présente, « Armer la surveillance », ouvrir le coffre (Face ID).
+5. **Couper le Bluetooth de la Balise** : écran rouge sur le Capteur en moins de 15 s, coffre fermé, bip sur le Mac, position sur la carte.
+6. Lever l'alerte par Face ID sur le Capteur. Ou, depuis le Mac, « Fin d'alerte (téléphone retrouvé) » confirmée par Face ID.
+7. Rallumer le Bluetooth de la Balise, réarmer, puis « Vérifier le journal » sur le Mac.
+
+Le relais n'est montré que s'il est déployé et configuré ; sinon, le présenter comme une extension (code et 15 tests dans `relay/`).
