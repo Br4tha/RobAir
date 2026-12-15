@@ -42,6 +42,10 @@ En cas de fausse alerte et d'échec répété de Face ID, le Mac peut lever le v
 
 **Aucune dépendance tierce** côté iPhone et Mac : uniquement les frameworks Apple (CryptoKit, Security, LocalAuthentication, CoreBluetooth, CoreLocation, Network, AVFoundation, CoreImage, MapKit).
 
+## Utiliser l'application
+
+Guide d'utilisation illustré (installation, appairage, alerte, Centrale, démo, dépannage) : **[docs/guide/](docs/guide/README.md)**.
+
 ## Démarrer une séance sur un Mac prêté
 
 1. `git clone` puis `sh scripts/setup.sh`. Le script demande le Team ID du compte gratuit et lance les tests du module.
