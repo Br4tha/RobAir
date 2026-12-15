@@ -113,8 +113,11 @@ final class EncryptionKeyring {
         let epoch = (current?.epoch ?? 0) + 1
         let signed = try SignedEncryptionKey.make(epoch: epoch, key: key.publicKey, signer: signer)
         let cutoff = Date().addingTimeInterval(-RobAirConstants.encryptionKeyGrace).millisecondsSince1970
-        entries = entries.filter { $0.signed.notBeforeMs >= cutoff } + [Entry(epoch: epoch, privateKey: key.rawRepresentation, signed: signed)]
-        try keychain.saveJSON(entries, account: "keys")
+        let updated = entries.filter { $0.signed.notBeforeMs >= cutoff } + [Entry(epoch: epoch, privateKey: key.rawRepresentation, signed: signed)]
+        // Écrire d'abord : si le trousseau refuse (disque plein…), la mémoire reste identique au disque
+        // et rotationDue reste vrai, donc la rotation sera retentée au prochain déverrouillage.
+        try keychain.saveJSON(updated, account: "keys")
+        entries = updated
         return signed
     }
 

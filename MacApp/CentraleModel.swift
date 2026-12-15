@@ -164,8 +164,15 @@ final class CentraleModel: ObservableObject {
     }
 
     private func rotateEncryptionKey(signer: SigningIdentity?) {
-        guard let signer, let signed = try? keyring.rotate(signer: signer) else {
-            errorMessage = "Rotation de la clé de chiffrement impossible."
+        guard let signer else {
+            errorMessage = "Rotation de la clé de chiffrement impossible : Touch ID n'a pas donné accès à la clé maîtresse."
+            return
+        }
+        let signed: SignedEncryptionKey
+        do {
+            signed = try keyring.rotate(signer: signer)
+        } catch {
+            errorMessage = "Rotation de la clé de chiffrement impossible (\(error.localizedDescription)). Elle sera retentée au prochain déverrouillage."
             return
         }
         encryptionEpoch = signed.epoch
