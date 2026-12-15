@@ -1,6 +1,6 @@
 # Synthèse des audits de sécurité de RobAir
 
-> Synthèse au 15/12/2026, rédigée pour la soutenance. Elle résume quatre audits sans les modifier. Les rapports d'origine font foi : [audit J3](audit-red-team-J3.md), [audit du 13/12](audit-securite-2026-12-13.md), [plan correctif](plan-correctif-2026-12-13.md) et les issues GitHub des deux groupes.
+> Synthèse rédigée pour la soutenance. Elle résume quatre audits sans les modifier. Les rapports d'origine font foi : [premier audit interne](audit-red-team-J3.md), [audit interne complet](audit-securite-2026-12-13.md), [plan correctif](plan-correctif-2026-12-13.md) et les issues GitHub des deux groupes.
 
 ## En bref
 
@@ -13,12 +13,12 @@
 
 ## Les 4 audits
 
-| Audit | Quand | Qui | Comment | Ce qu'il a trouvé |
-|---|---|---|---|---|
-| **1. Audit interne J3** | 27/11 | Notre équipe | Lecture du code et 105 tests automatiques, sans appareil | 3 failles (corrigées), 5 risques |
-| **2. Audit interne complet** | 13 et 14/12 | Notre équipe | Lecture du code en 3 volets (configuration, réseau, crypto), puis test de bout en bout | 27 constats, dont 1 grave (corrigée), puis 5 de plus |
-| **3. Audit externe, Groupe A** | 15/12 | Un autre groupe (J4) | Issues [Br4tha/RobAir#19](https://github.com/Br4tha/RobAir/issues/19), [#20](https://github.com/Br4tha/RobAir/issues/20), [#21](https://github.com/Br4tha/RobAir/issues/21) | 3 constats nouveaux |
-| **4. Audit externe, Groupe B** | 15/12 | Un autre groupe | Issues [Br4tha/RobAir#24](https://github.com/Br4tha/RobAir/issues/24), [#25](https://github.com/Br4tha/RobAir/issues/25), [#26](https://github.com/Br4tha/RobAir/issues/26) | 3 constats déjà connus, mieux compris |
+| Audit | Qui | Comment | Ce qu'il a trouvé |
+|---|---|---|---|
+| **1. Premier audit interne** | Notre équipe | Lecture du code et 105 tests automatiques, sans appareil | 3 failles (corrigées), 5 risques |
+| **2. Audit interne complet** | Notre équipe | Lecture du code en 3 volets (configuration, réseau, crypto), puis test de bout en bout | 27 constats, dont 1 grave (corrigée), puis 5 de plus |
+| **3. Audit externe, Groupe A** | Un autre groupe | Issues [Br4tha/RobAir#19](https://github.com/Br4tha/RobAir/issues/19), [#20](https://github.com/Br4tha/RobAir/issues/20), [#21](https://github.com/Br4tha/RobAir/issues/21) | 3 constats nouveaux |
+| **4. Audit externe, Groupe B** | Un autre groupe | Issues [Br4tha/RobAir#24](https://github.com/Br4tha/RobAir/issues/24), [#25](https://github.com/Br4tha/RobAir/issues/25), [#26](https://github.com/Br4tha/RobAir/issues/26) | 3 constats déjà connus, mieux compris |
 
 Chaque constat externe a été **vérifié par l'équipe dans le code**, puis accepté, nuancé ou corrigé. Le résultat de chaque vérification est écrit en commentaire de l'issue.
 
@@ -107,7 +107,7 @@ Ce sont des limites assumées, à dire avant qu'on nous les oppose.
 
 **Par les tests automatiques (13 attaques bloquées)** : faux Mac, faux iPhone, homme du milieu sans le QR, clé piégée de faible ordre, rejeu d'un message, bit modifié, fausse alerte, Balise clonée, réponse de Balise rejouée, « désarmer » changé en « fin d'alerte », secours rejoué, journal tronqué, message piégé ou trop gros.
 
-**Sur deux vrais iPhone et le Mac (14/12)** : en coupant le Bluetooth de la Balise, le Capteur passe en alerte, ferme son coffre, exige Face ID, et le Mac reçoit l'alerte et la position.
+**Sur deux vrais iPhone et le Mac** : en coupant le Bluetooth de la Balise, le Capteur passe en alerte, ferme son coffre, exige Face ID, et le Mac reçoit l'alerte et la position.
 
 **Encore à tester sur appareil** : RT-1, RT-2 et RT-3, le passage par le relais, la fin d'alerte puis le réarmement.
 
